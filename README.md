@@ -1,4 +1,4 @@
-# Smart Brain 2.0
+# Smart Brain 2.1
 
 Smart Brain is an evolving personal AI workspace. This repository currently contains a mobile-first Progressive Web App (PWA) prototype.
 
