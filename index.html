@@ -35,7 +35,7 @@
     <header class="topbar">
       <button class="icon-btn menu-btn" id="openSidebar" aria-label="Открыть меню">☰</button>
       <div class="breadcrumb"><span>Smart Brain</span><i>/</i><b id="pageName">Чат</b></div>
-      <div class="top-actions"><span class="mode-pill"><i></i> ПРОТОТИП</span><button class="icon-btn" id="exportTop" title="Экспорт данных">⇩</button></div>
+      <div class="top-actions"><span class="mode-pill" id="modePill"><i></i> ПРОТОТИП</span><button class="icon-btn" id="exportTop" title="Экспорт данных">⇩</button></div>
     </header>
     <section class="view active" id="view-chat">
       <div class="chat-wrap">
@@ -55,7 +55,7 @@
           <textarea id="chatInput" rows="1" placeholder="Напиши Smart Brain..." aria-label="Сообщение"></textarea>
           <div class="composer-foot"><span>Enter — отправить · Shift + Enter — новая строка</span><button class="send-btn" type="submit" aria-label="Отправить">↑</button></div>
         </form>
-        <div class="disclaimer">Smart Brain 2.0 · Локальный прототип, не подключён к облачной языковой модели</div>
+        <div class="disclaimer" id="chatDisclaimer">Smart Brain 2.1 · Локальный режим, не подключён к облачной языковой модели</div>
       </div>
     </section>
     <section class="view" id="view-memory">
