@@ -1,35 +1,42 @@
-# Smart Brain v1.1 — Android PWA starter
+# Smart Brain 2.0
 
-## Что уже работает
-- мобильный интерфейс чата;
-- локальная история сообщений;
-- локальная заметочная память;
-- экспорт истории и заметок в JSON;
-- манифест PWA, иконки Android и офлайн-кеш;
-- кнопка установки, когда сайт открыт в совместимом браузере.
+Smart Brain is an evolving personal AI workspace. This repository currently contains a mobile-first Progressive Web App (PWA) prototype.
 
-## Важно
-Сейчас ответы чата демонстрационные: языковая модель ещё не подключена. Память и история сохраняются локально в браузере телефона и могут быть потеряны при очистке данных сайта. Используй экспорт резервной копии.
+## Available now
+- Separate conversations with local history and titles.
+- Local personal memory with categories and keyword search.
+- Simple task list with completion states.
+- Dark, light, and device-based themes.
+- Export and import of a JSON backup.
+- Responsive mobile interface and offline app shell.
 
-## Публикация через GitHub Pages с Android
-1. Войди в GitHub в браузере телефона.
-2. Создай новый репозиторий с именем `smart-brain`, выбери Public и Add README не отмечай (пустой репозиторий проще для загрузки).
-3. В репозитории нажми Add file → Upload files.
-4. Загрузи ВСЁ содержимое этой папки (index.html, manifest.webmanifest, sw.js, README.md и папку icons).
-5. Нажми Commit changes.
-6. Открой Settings → Pages.
-7. В Build and deployment выбери Deploy from a branch, Branch: `main`, Folder: `/ (root)`, Save.
-8. Подожди завершения публикации. Адрес будет вида `https://ТВОЙ-ЛОГИН.github.io/smart-brain/`.
-9. Открой адрес в Chrome на Android → меню ⋮ → «Установить приложение» или «Добавить на главный экран».
+## Important: current intelligence level
+The chat currently uses a small local rule-based responder and keyword retrieval from saved memory. It is **not** a trained neural network and is **not connected** to a cloud language model. The interface does not send chat data to an AI provider.
 
-## Безопасность и ограничения
-- Не помещай секретные API-ключи в HTML/JavaScript и публичный GitHub-репозиторий.
-- Для внешних моделей понадобится безопасный сервер-посредник либо публичный провайдер с подходящей авторизацией.
-- GitHub Pages размещает статический сайт бесплатно, но не запускает Python-сервер и не обучает большую нейросеть.
-- Для публикации нужен HTTPS; service worker не работает при открытии index.html как локального файла.
+## Data and privacy
+- Conversations, memory, tasks, and settings are stored in the browser's localStorage on the device.
+- Clearing browser/site data can erase this information. Export a backup regularly.
+- Importing a backup replaces the current local data after confirmation.
+- Do not put secret API keys in this public repository or in browser JavaScript.
 
-## Структура
-- `index.html` — приложение
-- `manifest.webmanifest` — настройки PWA
-- `sw.js` — офлайн-кеш
-- `icons/` — иконки
+## Next engineering stages
+1. Add a secure backend gateway for model providers (API secrets must stay server-side).
+2. Add model selection, streaming responses, usage/error handling, and privacy controls.
+3. Add optional speech and image/file workflows.
+4. Add integrations only through supported APIs and with user authorization.
+5. Research small local models that can realistically run on Android hardware.
+
+## GitHub Pages deployment
+In the repository, open **Settings → Pages**. Select **Deploy from a branch**, choose branch **main** and folder **/(root)**, then save. GitHub Pages will publish the static PWA at:
+
+`https://sladolen-sketch.github.io/smart-brain/`
+
+After the deployment finishes, open the URL in Chrome on Android and use the browser menu to install/add the app to the home screen.
+
+## Files
+- `index.html` — app structure
+- `styles.css` — responsive visual design and themes
+- `app.js` — local app state, memory, tasks, chat and backup logic
+- `manifest.webmanifest` — PWA metadata
+- `sw.js` — offline cache
+- `icons/` — app icons
