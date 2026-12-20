@@ -19,9 +19,11 @@ The chat currently uses a small local rule-based responder and keyword retrieval
 - Importing a backup replaces the current local data after confirmation.
 - Do not put secret API keys in this public repository or in browser JavaScript.
 
+## Smart Brain Core gateway
+A first provider-agnostic Cloudflare Worker gateway is now in `core/`. It validates requests, checks an app token, restricts browser origins, and keeps the model provider key server-side. The PWA has Settings → AI connection fields for the Worker URL and app token. See [`core/README.md`](core/README.md) for deployment steps. The app remains local until a Worker and provider are configured.
+
 ## Next engineering stages
-1. Add a secure backend gateway for model providers (API secrets must stay server-side).
-2. Add model selection, streaming responses, usage/error handling, and privacy controls.
+1. Add model selection, streaming responses, usage/error handling, and privacy controls.
 3. Add optional speech and image/file workflows.
 4. Add integrations only through supported APIs and with user authorization.
 5. Research small local models that can realistically run on Android hardware.
