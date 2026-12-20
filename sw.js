@@ -1,4 +1,4 @@
-const CACHE='smart-brain-v2-0';
+const CACHE='smart-brain-v2-1';
 const FILES=[
   './',
   './index.html',
