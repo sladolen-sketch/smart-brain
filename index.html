@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a2d">
+<meta name="description" content="Smart Brain — личный искусственный интеллект">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Smart Brain</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e32;--panel2:#1a2a43;--line:#263955;--text:#eef5ff;--muted:#9db0ca;--blue:#45b9f5;--green:#42d6a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1d3c60 0,#0b1220 48%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#2379b8,#43d3c4);display:grid;place-items:center;font-size:23px;box-shadow:0 6px 24px #1688a855}
+h1{font-size:19px;margin:0;letter-spacing:.5px}.sub{font-size:11px;color:var(--muted);margin-top:2px}.status{font-size:11px;color:var(--green);border:1px solid #286a5b;padding:6px 9px;border-radius:20px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0}.tab{border:1px solid var(--line);background:#101b2d;color:var(--muted);padding:9px 13px;border-radius:12px;white-space:nowrap;font-size:13px}.tab.active{background:#173c5b;border-color:#318fc1;color:white}
+main{flex:1;display:flex;flex-direction:column;min-height:0}.panel{display:none;flex:1}.panel.active{display:flex;flex-direction:column}
+.welcome{background:linear-gradient(135deg,#142c48,#14243a);border:1px solid #294968;border-radius:18px;padding:17px;margin:14px 0}.welcome h2{font-size:18px;margin:0 0 7px}.welcome p{color:#bfd0e5;font-size:13px;line-height:1.5;margin:0}
+.messages{flex:1;overflow:auto;padding:4px 0 12px;min-height:220px}.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:9px 0;white-space:pre-wrap;line-height:1.45;font-size:14px}.bot{background:var(--panel2);border:1px solid var(--line);border-top-left-radius:5px}.user{background:#14517a;margin-left:auto;border-top-right-radius:5px}.time{font-size:10px;color:#a8bdd5;margin-top:5px}
+.composer{display:flex;gap:8px;padding:10px 0 14px;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 20%)}input,textarea{width:100%;background:#101b2d;border:1px solid var(--line);border-radius:14px;padding:13px;color:white;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--blue)}button{cursor:pointer;font:inherit}.send{border:0;border-radius:14px;background:linear-gradient(135deg,#1685c8,#27b9ba);color:white;padding:0 17px;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}.card h3{margin:0 0 8px;font-size:15px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.action{background:#1b3551;color:white;border:1px solid #31516f;border-radius:11px;padding:10px 12px;margin:5px 5px 0 0;font-size:13px}.danger{border-color:#74404b;background:#3a202c}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.memory{padding:10px;border-bottom:1px solid var(--line);font-size:13px}.empty{color:var(--muted);font-size:13px;padding:20px 4px;text-align:center}
+footer{text-align:center;color:#7187a4;font-size:10px;padding:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">🧠</div><div><h1>SMART BRAIN</h1><div class="sub">Личный интеллектуальный проект · v1.0</div></div></div><div style="display:flex;align-items:center;gap:7px"><button id="installApp" class="action" style="margin:0;padding:7px 9px;display:none">Установить</button><div class="status">● ЛОКАЛЬНО</div></div></header>
+<nav>
+<button class="tab active" data-tab="chat">Чат</button><button class="tab" data-tab="memory">Память</button><button class="tab" data-tab="connect">Подключения</button><button class="tab" data-tab="settings">Настройки</button>
+</nav>
+<main>
+<section class="panel active" id="chat">
+<div class="welcome"><h2>Привет! Я Smart Brain.</h2><p>Это первая локальная версия. Я могу сохранять историю на устройстве, хранить заметки и показывать состояние проекта. Для ответов настоящей языковой модели потребуется подключить ИИ-провайдера.</p></div>
+<div class="messages" id="messages"></div>
+<form class="composer" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Напиши сообщение..." aria-label="Сообщение"><button class="send">➤</button></form>
+</section>
+<section class="panel" id="memory">
+<div class="card"><h3>🗂 Моя память</h3><p class="muted">Заметки хранятся локально в браузере этого телефона. Не очищай данные браузера, если хочешь сохранить их.</p><div class="field"><label for="memoryInput">Добавить знание или заметку</label><textarea id="memoryInput" rows="3" placeholder="Например: Моя цель — развивать Smart Brain..."></textarea></div><button class="action" id="addMemory">Сохранить в память</button></div>
+<div class="card"><h3>Сохранённые записи</h3><div id="memoryList"></div></div>
+</section>
+<section class="panel" id="connect">
+<div class="card"><h3>🔌 Подключение нейросетей</h3><p class="muted">Здесь будет диспетчер моделей. В этой версии сетевые запросы ещё не выполняются.</p></div>
+<div class="card"><h3>Ollama</h3><p class="muted">Позволяет запускать открытые модели на компьютере или сервере. На одном Android-телефоне запуск крупных моделей ограничен памятью и производительностью.</p><span class="status">Планируется</span></div>
+<div class="card"><h3>Облачные API</h3><p class="muted">Можно добавить провайдеров с бесплатными лимитами. Ключи нельзя встраивать в публичный сайт: для безопасного подключения нужен сервер-посредник.</p><span class="status">Планируется</span></div>
+<div class="card"><h3>Telegram и другие приложения</h3><p class="muted">Следующий интеграционный этап — Telegram Bot API. WhatsApp, YouTube и игровые интеграции будут добавляться отдельно с учётом правил и доступных API.</p><span class="status">Планируется</span></div>
+</section>
+<section class="panel" id="settings">
+<div class="card"><h3>⚙️ Настройки проекта</h3><div class="field"><label>Имя ассистента</label><input value="Smart Brain" id="assistantName"></div><div class="field"><label>Версия</label><input value="1.0 — локальный прототип" disabled></div><p class="muted">История чата и память сохраняются в локальном хранилище браузера.</p><button class="action" id="exportData">Экспортировать мои данные</button><button class="action danger" id="clearChat">Очистить историю чата</button></div>
+<div class="card"><h3>О проекте</h3><p class="muted">Smart Brain — независимый проект. Сейчас это интерфейс, локальное хранилище и демонстрационная логика, а не обученная универсальная нейросеть.</p></div>
+</section>
+</main>
+<footer>SMART BRAIN · Создаём постепенно, проверяем каждый этап.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sb_'+k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('sb_'+k,JSON.stringify(v));
+let history=get('history',[]), memories=get('memories',[]);
+function time(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function renderChat(){const box=$('#messages');box.innerHTML='';if(!history.length){box.innerHTML='<div class="empty">Твоя переписка появится здесь.<br>Напиши первое сообщение Smart Brain.</div>';return}history.forEach(m=>{let el=document.createElement('div');el.className='msg '+(m.role==='user'?'user':'bot');el.textContent=m.text;let t=document.createElement('div');t.className='time';t.textContent=m.time||'';el.append(t);box.append(el)});box.scrollTop=box.scrollHeight}
+function reply(text){let q=text.toLowerCase();if(/привет|здравствуй|добрый/.test(q))return 'Привет! Я Smart Brain, первая версия твоего собственного ИИ-проекта. Пока я работаю в демонстрационном режиме. Следующий шаг — подключить языковую модель.';if(/кто ты|что ты умеешь/.test(q))return 'Я Smart Brain v1.0. Сейчас у меня есть локальный чат, история и память. Я ещё не подключён к большой языковой модели.';if(/памят|запомни/.test(q))return 'Открой вкладку «Память», чтобы сохранить важную информацию на этом телефоне.';if(/помощь|команд/.test(q))return 'Попробуй спросить, кто я, или открой вкладки «Память», «Подключения» и «Настройки». Это стартовый прототип.';return 'Я получил сообщение: «'+text+'».
+
+Пока у меня нет подключённой языковой модели, поэтому я не могу дать полноценный интеллектуальный ответ. Но сообщение сохранено в истории. Следующий этап — подключение настоящего ИИ.'}
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();let input=$('#chatInput'),v=input.value.trim();if(!v)return;history.push({role:'user',text:v,time:time()});history.push({role:'bot',text:reply(v),time:time()});put('history',history);input.value='';renderChat()});
+function renderMemory(){let box=$('#memoryList');box.innerHTML='';if(!memories.length){box.innerHTML='<div class="empty">Пока память пуста. Добавь первую заметку выше.</div>';return}memories.forEach((m,i)=>{let d=document.createElement('div');d.className='memory';let p=document.createElement('div');p.textContent=m.text;let b=document.createElement('button');b.className='action danger';b.textContent='Удалить';b.onclick=()=>{memories.splice(i,1);put('memories',memories);renderMemory()};d.append(p,b);box.append(d)})}
+$('#addMemory').onclick=()=>{let v=$('#memoryInput').value.trim();if(!v)return;memories.unshift({text:v,created:Date.now()});put('memories',memories);$('#memoryInput').value='';renderMemory()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active');if(b.dataset.tab==='memory')renderMemory()});
+$('#clearChat').onclick=()=>{if(confirm('Удалить всю историю чата?')){history=[];put('history',history);renderChat()}};
+$('#exportData').onclick=()=>{let blob=new Blob([JSON.stringify({project:'Smart Brain',version:'1.0',history,memories},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='smart-brain-backup.json';a.click();URL.revokeObjectURL(a.href)};
+let installPrompt=null;
+const installBtn=$('#installApp');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.style.display='inline-block'});
+installBtn.addEventListener('click',async()=>{if(!installPrompt){alert('Открой сайт Smart Brain через HTTPS в Chrome, затем меню ⋮ → Добавить на главный экран.');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display='none'});
+window.addEventListener('appinstalled',()=>{installBtn.style.display='none'});
+renderChat();renderMemory();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
