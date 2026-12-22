@@ -85,7 +85,7 @@ export default {
       return response({ error: "messages must contain between 1 and 30 items" }, 400, origin);
     }
     const messages = body.messages.map(item => {
-      if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
+      if (!item || !["system", "user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
       const content = item.content.trim();
       if (!content || content.length > MAX_MESSAGE_CHARS) return null;
       return { role: item.role, content };
@@ -104,7 +104,7 @@ export default {
         body: JSON.stringify({
           model: env.MODEL_NAME,
           messages,
-          temperature: 0.7,
+          temperature: Number.isFinite(body.temperature) ? Math.min(2, Math.max(0.1, body.temperature)) : 0.7,
           stream: false
         }),
         signal: controller.signal
