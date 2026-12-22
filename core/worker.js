@@ -36,6 +36,8 @@ function constantTimeEqual(a, b) {
 
 export default {
   async fetch(request, env) {
+    const modelApiUrl = env.MODEL_API_URL || "https://api.groq.com/openai/v1/chat/completions";
+    const modelName = env.MODEL_NAME || "openai/gpt-oss-120b";
     const origin = allowedOrigin(request, env);
     if (request.method === "OPTIONS") {
       if (!origin) return response({ error: "Origin not allowed" }, 403);
