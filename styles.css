@@ -138,3 +138,56 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opaci
 .toast{animation:toastEnter .35s var(--motion-ease)}@keyframes toastEnter{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(max-width:760px){.back-to-top{right:14px;bottom:86px;width:42px;height:42px}.pointer-aura{display:none}.motion-reveal{transform:translateY(22px) scale(.99)}.hero-visual{animation-duration:9s}}
 @media(prefers-reduced-motion:reduce){.motion-reveal{opacity:1;transform:none;filter:none;transition:none}.page.active,.hero-copy>*,.hero-visual,body:after{animation:none!important}.scroll-progress{transition:none}}
+
+/* SMART BRAIN 5.3 — actual slide-in choreography */
+.motion-reveal{
+ opacity:0;
+ transform:translate3d(0,54px,0) scale(.965);
+ filter:blur(9px);
+ transform-origin:50% 55%;
+ transition:
+  opacity .82s cubic-bezier(.16,1,.3,1),
+  transform .9s cubic-bezier(.16,1,.3,1),
+  filter .82s cubic-bezier(.16,1,.3,1);
+ transition-delay:var(--motion-delay,0ms);
+ will-change:opacity,transform,filter;
+}
+.motion-reveal.motion-from-left{transform:translate3d(-58px,20px,0) scale(.965) rotateY(3deg)}
+.motion-reveal.motion-from-right{transform:translate3d(58px,20px,0) scale(.965) rotateY(-3deg)}
+.motion-reveal.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1) rotateY(0);filter:blur(0);will-change:auto}
+.stat-card.motion-reveal,.quick-card.motion-reveal,.launch-tile.motion-reveal,
+.power-tile.motion-reveal,.agent-card.motion-reveal,.tool-card.motion-reveal,
+.device-card.motion-reveal,.provider-card.motion-reveal,.panel.motion-reveal,
+.home-panel.motion-reveal{
+ transition:
+  opacity .78s cubic-bezier(.16,1,.3,1),
+  transform .88s cubic-bezier(.16,1,.3,1),
+  filter .78s cubic-bezier(.16,1,.3,1),
+  border-color .35s,box-shadow .4s;
+}
+@media(hover:hover) and (pointer:fine){
+ .quick-card.is-visible:hover,.launch-tile.is-visible:hover,.power-tile.is-visible:hover,
+ .agent-card.is-visible:hover,.stat-card.is-visible:hover,.tool-card.is-visible:hover,
+ .device-card.is-visible:hover{
+  transform:perspective(1000px) translate3d(0,-7px,0) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) scale(1.012);
+  box-shadow:0 22px 55px #0007,0 0 28px #9b70ff24;
+  border-color:#a58aff88;
+ }
+}
+.page.active{animation:pageCinematicIn .72s cubic-bezier(.16,1,.3,1) both}
+@keyframes pageCinematicIn{
+ from{opacity:0;transform:translate3d(0,22px,0) scale(.99);filter:blur(4px)}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+.hero-premium{animation:heroArrival 1s cubic-bezier(.16,1,.3,1) both}
+@keyframes heroArrival{from{opacity:0;transform:translate3d(0,34px,0) scale(.975)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media(max-width:760px){
+ .motion-reveal{transform:translate3d(0,38px,0) scale(.975);filter:blur(5px)}
+ .motion-reveal.motion-from-left{transform:translate3d(-28px,18px,0) scale(.975)}
+ .motion-reveal.motion-from-right{transform:translate3d(28px,18px,0) scale(.975)}
+ .motion-reveal.is-visible{transform:translate3d(0,0,0) scale(1);filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .motion-reveal,.motion-reveal.motion-from-left,.motion-reveal.motion-from-right{opacity:1;transform:none;filter:none;transition:none;will-change:auto}
+ .page.active,.hero-premium{animation:none}
+}
