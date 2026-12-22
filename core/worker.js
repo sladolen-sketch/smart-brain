@@ -51,13 +51,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET") {
       if (!origin) return response({ error: "Origin not allowed" }, 403);
-      return response({ ok: true, modelConfigured: Boolean(env.MODEL_API_URL && env.MODEL_API_KEY && env.MODEL_NAME) }, 200, origin);
+      return response({ ok: true, modelConfigured: Boolean(modelApiUrl && env.MODEL_API_KEY && modelName) }, 200, origin);
     }
     if (url.pathname !== "/api/chat" || request.method !== "POST") {
       return response({ error: "Not found" }, 404, origin);
     }
     if (!origin) return response({ error: "Origin not allowed" }, 403);
-    if (!env.APP_ACCESS_TOKEN || !env.MODEL_API_URL || !env.MODEL_API_KEY || !env.MODEL_NAME) {
+    if (!env.APP_ACCESS_TOKEN || !modelApiUrl || !env.MODEL_API_KEY || !modelName) {
       return response({ error: "Gateway is not configured. Add the required Worker secrets and variables." }, 503, origin);
     }
 
@@ -95,14 +95,14 @@ export default {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45000);
     try {
-      const upstream = await fetch(env.MODEL_API_URL, {
+      const upstream = await fetch(modelApiUrl, {
         method: "POST",
         headers: {
           "authorization": `Bearer ${env.MODEL_API_KEY}`,
           "content-type": "application/json"
         },
         body: JSON.stringify({
-          model: env.MODEL_NAME,
+          model: modelName,
           messages,
           temperature: Number.isFinite(body.temperature) ? Math.min(2, Math.max(0.1, body.temperature)) : 0.7,
           stream: false
@@ -118,7 +118,7 @@ export default {
       if (typeof answer !== "string" || !answer.trim()) {
         return response({ error: "The model provider returned an empty response" }, 502, origin);
       }
-      return response({ answer: answer.trim(), model: env.MODEL_NAME }, 200, origin);
+      return response({ answer: answer.trim(), model: modelName }, 200, origin);
     } catch (error) {
       const timedOut = error?.name === "AbortError";
       return response({ error: timedOut ? "Model request timed out" : "Could not reach the model provider" }, timedOut ? 504 : 502, origin);
