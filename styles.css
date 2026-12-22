@@ -191,3 +191,26 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opaci
  .motion-reveal,.motion-reveal.motion-from-left,.motion-reveal.motion-from-right{opacity:1;transform:none;filter:none;transition:none;will-change:auto}
  .page.active,.hero-premium{animation:none}
 }
+
+/* 5.4 — unmistakable physical card entrance */
+.sb-card-motion{
+ opacity:0;
+ transform:translate3d(0,64px,0) scale(.94);
+ filter:blur(7px);
+ transition:opacity .72s cubic-bezier(.16,1,.3,1),transform .82s cubic-bezier(.16,1,.3,1),filter .72s ease;
+ transition-delay:var(--sb-delay,0ms);
+}
+.sb-card-motion.sb-card-in{
+ opacity:1;
+ transform:translate3d(0,0,0) scale(1);
+ filter:blur(0);
+}
+.launch-grid>.sb-card-motion:nth-child(3n+1),.power-grid>.sb-card-motion:nth-child(3n+1){transform:translate3d(-52px,28px,0) scale(.94)}
+.launch-grid>.sb-card-motion:nth-child(3n),.power-grid>.sb-card-motion:nth-child(3n){transform:translate3d(52px,28px,0) scale(.94)}
+.launch-grid>.sb-card-motion.sb-card-in,.power-grid>.sb-card-motion.sb-card-in{transform:translate3d(0,0,0) scale(1)}
+@media(max-width:760px){
+ .sb-card-motion{transform:translate3d(0,48px,0) scale(.95);filter:blur(4px)}
+ .launch-grid>.sb-card-motion:nth-child(3n+1),.power-grid>.sb-card-motion:nth-child(3n+1){transform:translate3d(-28px,25px,0) scale(.95)}
+ .launch-grid>.sb-card-motion:nth-child(3n),.power-grid>.sb-card-motion:nth-child(3n){transform:translate3d(28px,25px,0) scale(.95)}
+ .launch-grid>.sb-card-motion.sb-card-in,.power-grid>.sb-card-motion.sb-card-in{transform:translate3d(0,0,0) scale(1)}
+}
