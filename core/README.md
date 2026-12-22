@@ -15,7 +15,7 @@ This is a gateway foundation, not a complete production security system. The app
 
 ## Deploy (Cloudflare Workers)
 
-1. Create a Worker named `smart-brain-gateway` in your Cloudflare dashboard, or deploy this folder with Wrangler.
+1. Use the existing Cloudflare Worker named `smart-brain-core`, or deploy this folder with Wrangler. The entry file is `core/worker.js`. Updating this GitHub file does not automatically deploy the Worker.
 2. Set these **non-secret variables** in Worker settings:
    - `MODEL_API_URL`: the provider's chat-completions endpoint URL.
    - `MODEL_NAME`: the exact model identifier supported by that provider.
@@ -53,7 +53,7 @@ Response:
 }
 ```
 
-The provider endpoint must accept the OpenAI-compatible `messages` payload and return `choices[0].message.content`. Providers with a different API format need a small adapter in `src/worker.js`.
+The provider endpoint must accept the OpenAI-compatible `messages` payload and return `choices[0].message.content`. Providers with a different API format need a small adapter in `worker.js`.
 
 ## Important limitations
 - The gateway currently does not implement durable per-user rate limiting, account management, streaming, or payment controls.
