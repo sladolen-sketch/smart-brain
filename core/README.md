@@ -15,10 +15,10 @@ This is a gateway foundation, not a complete production security system. The app
 
 ## Deploy (Cloudflare Workers)
 
+The Worker defaults to Groq (`https://api.groq.com/openai/v1/chat/completions`, model `openai/gpt-oss-120b`) when `MODEL_API_URL` and `MODEL_NAME` are omitted. You can override them with Worker variables.
+
 1. Use the existing Cloudflare Worker named `smart-brain-core`, or deploy this folder with Wrangler. The entry file is `core/worker.js`. Updating this GitHub file does not automatically deploy the Worker.
 2. Set these **non-secret variables** in Worker settings:
-   - `MODEL_API_URL`: the provider's chat-completions endpoint URL.
-   - `MODEL_NAME`: the exact model identifier supported by that provider.
    - `ALLOWED_ORIGINS`: exact origin(s), comma-separated. For GitHub Pages use `https://sladolen-sketch.github.io` (no path or trailing slash).
 3. Add these as **Worker secrets**, not plain text variables:
    - `MODEL_API_KEY`: API key issued by the model provider.
