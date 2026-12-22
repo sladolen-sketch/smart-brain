@@ -21,8 +21,7 @@ Free access is subject to Groq's current organization-level rate limits and mode
 The source is in `core/worker.js`. The deployed Worker is expected to be named `smart-brain-core`.
 Set these production variables:
 - `ALLOWED_ORIGINS`: `https://sladolen-sketch.github.io`
-- `MODEL_API_URL`: `https://api.groq.com/openai/v1/chat/completions`
-- `MODEL_NAME`: `openai/gpt-oss-120b`
+- `MODEL_API_URL` and `MODEL_NAME` default to Groq (`https://api.groq.com/openai/v1/chat/completions`, `openai/gpt-oss-120b`) if omitted.
 
 Set these production secrets:
 - `MODEL_API_KEY`: Groq API key
