@@ -94,3 +94,47 @@ input,textarea,select{accent-color:#9d79ff}.mobile-dock{background:#0c091beF;bor
 .voice-note{font-size:9px;color:#82789f;margin-top:22px}
 @media(max-width:760px){.hero-premium{min-height:unset}.hero-visual{min-height:245px}.core-orb{width:132px;height:132px}.ring-a{width:190px;height:190px}.ring-b{width:240px;height:155px}.ring-c{width:260px;height:205px}.voice-page{margin:0 -8px;padding:17px 12px 35px;min-height:calc(100dvh - 105px)}.voice-center{margin-top:24px}.voice-orb-stage{height:320px}.voice-orb-core{width:150px;height:150px}.voice-orb-core span{font-size:46px}.halo-one{width:205px;height:205px}.halo-two{width:240px;height:240px}.halo-three{width:275px;height:180px}.voice-wave{width:225px;height:225px}.voice-transcript{font-size:12px}.voice-controls{gap:22px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* ━━━ SMART BRAIN · CINEMATIC MOTION SYSTEM ━━━ */
+:root{--motion-ease:cubic-bezier(.2,.75,.25,1);--pointer-x:50vw;--pointer-y:35vh}
+.scroll-progress{position:fixed;z-index:1000;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,#55e9ff,#9674ff,#f48be5);box-shadow:0 0 14px #a57bff;pointer-events:none;transition:width .08s linear}
+.pointer-aura{position:fixed;z-index:0;left:var(--pointer-x);top:var(--pointer-y);width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#9a68ff13 0%,#5bdcff09 35%,transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+@media(hover:hover) and (pointer:fine){.pointer-aura{opacity:1}}
+.back-to-top{position:fixed;z-index:80;right:24px;bottom:92px;width:46px;height:46px;border:1px solid #a78bfa55;border-radius:50%;color:#fff;background:#17122de8;backdrop-filter:blur(14px);box-shadow:0 8px 30px #0007,0 0 24px #8e5eff33;font-size:21px;opacity:0;visibility:hidden;transform:translateY(12px) scale(.85);transition:opacity .3s,transform .4s var(--motion-ease),visibility .3s;cursor:pointer}
+.back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+/* Smooth page swaps */
+.page{transform-origin:50% 18%;will-change:opacity,transform}
+.page.active{animation:screenEnter .62s var(--motion-ease) both}
+@keyframes screenEnter{0%{opacity:0;transform:translateY(22px) scale(.988);filter:blur(5px)}65%{filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+/* Scroll-triggered reveals */
+.motion-reveal{opacity:0;transform:translateY(32px) scale(.985);filter:blur(5px);transition:opacity .78s var(--motion-ease),transform .78s var(--motion-ease),filter .78s var(--motion-ease);transition-delay:var(--reveal-delay,0ms)}
+.motion-reveal.is-visible{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+.motion-reveal.from-left{transform:translateX(-34px) translateY(8px);}.motion-reveal.from-right{transform:translateX(34px) translateY(8px)}
+.motion-reveal.from-left.is-visible,.motion-reveal.from-right.is-visible{transform:translateX(0) translateY(0)}
+/* Cards with cinematic depth */
+.stat-card,.quick-card,.launch-tile,.power-tile,.agent-card,.home-panel,.panel,.control-strip,.file-drop,.calendar-summary>div{transform-style:preserve-3d;backface-visibility:hidden}
+@media(hover:hover) and (pointer:fine){
+ .quick-card,.launch-tile,.power-tile,.agent-card,.stat-card{transform:perspective(900px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(var(--lift,0px));}
+ .quick-card:hover,.launch-tile:hover,.power-tile:hover,.agent-card:hover,.stat-card:hover{--lift:-5px}
+ .primary-btn,.ghost-btn,.secondary-btn,.send-btn,.new-chat,.nav-item,.mobile-dock button{transition:transform .28s var(--motion-ease),filter .25s,background .25s,box-shadow .3s}
+ .primary-btn:hover,.ghost-btn:hover,.secondary-btn:hover,.send-btn:hover{transform:translateY(-2px) scale(1.015);filter:brightness(1.12)}
+}
+.hero-premium{isolation:isolate;transform:translateZ(0)}
+.hero-premium:after{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;background:linear-gradient(125deg,#71eaff88,#a47aff22 35%,#f18de955 68%,#5ce8ff55);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;opacity:.7}
+.hero-copy>*{animation:heroTextIn .8s var(--motion-ease) both}.hero-copy>*:nth-child(1){animation-delay:.05s}.hero-copy>*:nth-child(2){animation-delay:.12s}.hero-copy>*:nth-child(3){animation-delay:.2s}.hero-copy>*:nth-child(4){animation-delay:.3s}.hero-copy>*:nth-child(5){animation-delay:.4s}.hero-copy>*:nth-child(6){animation-delay:.5s}
+@keyframes heroTextIn{from{opacity:0;transform:translateY(18px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.hero-visual{animation:heroVisualFloat 7s ease-in-out infinite;transform-style:preserve-3d}@keyframes heroVisualFloat{0%,100%{transform:translateY(0) rotateY(-2deg)}50%{transform:translateY(-9px) rotateY(3deg)}}
+.core-orb{animation:coreFloat 5s ease-in-out infinite,corePulse 3.6s ease-in-out infinite,coreRotate 18s linear infinite}@keyframes coreRotate{to{filter:hue-rotate(35deg)}}
+.orb-spark{animation:sparkBlink 3s ease-in-out infinite alternate}.spark-two{animation-delay:-1.4s}@keyframes sparkBlink{from{opacity:.35;transform:scale(.75) rotate(-15deg)}to{opacity:1;transform:scale(1.2) rotate(15deg)}}
+.section-head{transition:transform .4s var(--motion-ease)}.section-head h2{transition:letter-spacing .35s}.section-head:hover h2{letter-spacing:-.4px}
+.quick-icon,.launch-glyph{transition:transform .45s var(--motion-ease),box-shadow .4s}.quick-card:hover .quick-icon,.launch-tile:hover .launch-glyph,.power-tile:hover>span{transform:translateY(-4px) rotate(-8deg) scale(1.09);box-shadow:0 0 28px currentColor}
+.nav-item:active,.mobile-dock button:active,.quick-card:active,.launch-tile:active,.power-tile:active{transform:scale(.97)}
+/* Fine animated atmosphere */
+body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.24;background:linear-gradient(115deg,transparent 0%,#ffffff03 45%,transparent 60%);background-size:240% 100%;animation:ambientSweep 18s linear infinite}
+@keyframes ambientSweep{to{background-position:-240% 0}}
+/* Chat and utility panels enter in sequence */
+.messages>*{animation:messageIn .45s var(--motion-ease) both}@keyframes messageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.composer{transition:box-shadow .35s,border-color .35s,transform .35s}.composer:focus-within{transform:translateY(-2px)}
+.toast{animation:toastEnter .35s var(--motion-ease)}@keyframes toastEnter{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:760px){.back-to-top{right:14px;bottom:86px;width:42px;height:42px}.pointer-aura{display:none}.motion-reveal{transform:translateY(22px) scale(.99)}.hero-visual{animation-duration:9s}}
+@media(prefers-reduced-motion:reduce){.motion-reveal{opacity:1;transform:none;filter:none;transition:none}.page.active,.hero-copy>*,.hero-visual,body:after{animation:none!important}.scroll-progress{transition:none}}
