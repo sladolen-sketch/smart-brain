@@ -1,105 +1,51 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080f1d">
-<meta name="description" content="Smart Brain — личный интеллектуальный помощник">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
-<title>Smart Brain</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b16"><meta name="description" content="Smart Brain — персональный ИИ-компаньон">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<title>Smart Brain — AI Workspace</title>
 </head>
 <body>
+<div class="ambient a1"></div><div class="ambient a2"></div>
 <div class="app-shell">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="brand-mark">✳</div><div><b>SMART BRAIN</b><small>PERSONAL AI WORKSPACE</small></div><button class="icon-btn close-sidebar" id="closeSidebar" aria-label="Закрыть меню">×</button></div>
-    <button class="new-chat" id="newChat"><span>＋</span> Новый диалог</button>
-    <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-    <nav class="main-nav">
-      <button class="nav-item active" data-view="chat"><span>◉</span> Чат <kbd>01</kbd></button>
-      <button class="nav-item" data-view="memory"><span>⌘</span> Память <kbd>02</kbd></button>
-      <button class="nav-item" data-view="studio"><span>✧</span> Инструменты <kbd>03</kbd></button>
-      <button class="nav-item" data-view="connections"><span>⤳</span> Подключения <kbd>04</kbd></button>
-    </nav>
-    <div class="side-label history-label">НЕДАВНИЕ ДИАЛОГИ <button id="clearChats" title="Удалить все диалоги">Очистить</button></div>
-    <div class="chat-list" id="chatList"></div>
-    <div class="sidebar-bottom">
-      <div class="local-state"><i></i><div><b>Локальный режим</b><small>Данные остаются в браузере</small></div></div>
-      <button class="nav-item" data-view="settings"><span>⚙</span> Настройки</button>
-      <div class="version">SMART BRAIN · BUILD 2.1</div>
-    </div>
-  </aside>
-  <div class="mobile-scrim" id="scrim"></div>
-  <main class="main-area">
-    <header class="topbar">
-      <button class="icon-btn menu-btn" id="openSidebar" aria-label="Открыть меню">☰</button>
-      <div class="breadcrumb"><span>Smart Brain</span><i>/</i><b id="pageName">Чат</b></div>
-      <div class="top-actions"><span class="mode-pill" id="modePill"><i></i> ПРОТОТИП</span><button class="icon-btn" id="exportTop" title="Экспорт данных">⇩</button></div>
-    </header>
-    <section class="view active" id="view-chat">
-      <div class="chat-wrap">
-        <div class="welcome" id="welcome">
-          <div class="eyebrow"><span class="spark">✦</span> ТВОЁ ПРОСТРАНСТВО ДЛЯ ИДЕЙ</div>
-          <h1>Думай шире.<br><em>Создавай своё.</em></h1>
-          <p>Я — Smart Brain. Это наша первая расширенная версия: рабочая память, история диалогов и набор локальных инструментов. Настоящую языковую модель подключим отдельным безопасным этапом.</p>
-          <div class="welcome-stats"><div><b>01</b><small>Локальная память</small></div><div><b>02</b><small>История диалогов</small></div><div><b>03</b><small>Инструменты</small></div></div>
-        </div>
-        <div class="messages" id="messages" aria-live="polite"></div>
-        <div class="suggestions" id="suggestions">
-          <button class="prompt-card" data-prompt="Помоги мне составить план на сегодня"><span>◷</span><b>Планирование</b><small>Организовать мои задачи</small></button>
-          <button class="prompt-card" data-prompt="Помоги придумать идею для короткого видео"><span>✧</span><b>Творчество</b><small>Найти свежую идею</small></button>
-          <button class="prompt-card" data-prompt="Что ты умеешь и как мы будем развивать Smart Brain?"><span>⌘</span><b>Развитие проекта</b><small>Следующие шаги</small></button>
-        </div>
-        <form class="composer" id="chatForm">
-          <textarea id="chatInput" rows="1" placeholder="Напиши Smart Brain..." aria-label="Сообщение"></textarea>
-          <div class="composer-foot"><span>Enter — отправить · Shift + Enter — новая строка</span><button class="send-btn" type="submit" aria-label="Отправить">↑</button></div>
-        </form>
-        <div class="disclaimer" id="chatDisclaimer">Smart Brain 2.1 · Локальный режим, не подключён к облачной языковой модели</div>
-      </div>
-    </section>
-    <section class="view" id="view-memory">
-      <div class="page-content"><div class="page-heading"><div class="eyebrow">PERSONAL KNOWLEDGE</div><h1>Твоя <em>память.</em></h1><p>Сохраняй полезные факты, идеи и правила. Smart Brain сможет находить их в локальном режиме.</p></div>
-        <div class="memory-compose panel"><label for="memoryText">НОВАЯ ЗАПИСЬ</label><textarea id="memoryText" rows="3" placeholder="Напиши то, что важно сохранить..."></textarea><div class="inline-actions"><select id="memoryCategory"><option value="Общее">Общее</option><option value="Цели">Цели</option><option value="Идеи">Идеи</option><option value="Проекты">Проекты</option><option value="Предпочтения">Предпочтения</option></select><button class="primary-btn" id="saveMemory">Сохранить запись</button></div></div>
-        <div class="section-row"><h2>Сохранённое</h2><input id="memorySearch" class="search-input" placeholder="Поиск по памяти..."></div><div id="memoryEntries" class="memory-grid"></div>
-      </div>
-    </section>
-    <section class="view" id="view-studio">
-      <div class="page-content"><div class="page-heading"><div class="eyebrow">BUILT-IN WORKSPACE</div><h1>Твои <em>инструменты.</em></h1><p>Небольшие полезные функции, которые уже работают прямо на устройстве.</p></div>
-        <div class="tool-grid">
-          <article class="tool-card"><div class="tool-icon">⌁</div><h2>Быстрые заметки</h2><p>Запиши мысль и сохрани её в долговременной локальной памяти.</p><button class="text-btn" data-tool="note">Открыть память ↗</button></article>
-          <article class="tool-card"><div class="tool-icon">◷</div><h2>Планировщик</h2><p>Собери список задач на день и отмечай выполненные пункты.</p><textarea id="taskInput" rows="2" placeholder="Добавить задачу..."></textarea><button class="primary-btn full" id="addTask">Добавить задачу</button><div id="taskList" class="task-list"></div></article>
-          <article class="tool-card"><div class="tool-icon">⇄</div><h2>Резервная копия</h2><p>Экспортируй диалоги, заметки и настройки в JSON-файл.</p><button class="text-btn" id="exportData">Экспортировать данные ↓</button></article>
-          <article class="tool-card"><div class="tool-icon">⌕</div><h2>Поиск в памяти</h2><p>Найди сохранённые факты и идеи по ключевым словам.</p><button class="text-btn" data-tool="search">Перейти к поиску ↗</button></article>
-        </div>
-      </div>
-    </section>
-    <section class="view" id="view-connections">
-      <div class="page-content"><div class="page-heading"><div class="eyebrow">MODEL HUB</div><h1>Центр <em>подключений.</em></h1><p>Архитектура для будущих моделей и внешних сервисов. Пока сетевые запросы не выполняются.</p></div>
-        <div class="notice"><b>Безопасность прежде всего</b><p>Не вставляй секретные API-ключи в публичный GitHub-сайт. Для реального подключения моделей нужен сервер-посредник, который хранит ключи вне браузера.</p></div>
-        <div class="connection-list">
-          <article class="connection"><div class="connection-logo">AI</div><div class="connection-info"><b>Облачные языковые модели</b><p>Подключение через защищённый сервер и API.</p></div><span class="status planned">Планируется</span></article>
-          <article class="connection"><div class="connection-logo">◈</div><div class="connection-info"><b>Локальные модели</b><p>Эксперименты с небольшими моделями на Android и удалённом сервере.</p></div><span class="status planned">Исследуем</span></article>
-          <article class="connection"><div class="connection-logo">✈</div><div class="connection-info"><b>Telegram</b><p>Бот и уведомления через Telegram Bot API.</p></div><span class="status planned">Планируется</span></article>
-          <article class="connection"><div class="connection-logo">▶</div><div class="connection-info"><b>YouTube</b><p>Работа с идеями, метаданными и доступными API.</p></div><span class="status planned">Планируется</span></article>
-        </div>
-      </div>
-    </section>
-    <section class="view" id="view-settings">
-      <div class="page-content"><div class="page-heading"><div class="eyebrow">PREFERENCES</div><h1>Настройки <em>системы.</em></h1><p>Управляй внешним видом и своими локальными данными.</p></div>
-        <div class="settings-panel panel"><div class="setting-row"><div><b>Тема оформления</b><small>Выбери внешний вид рабочего пространства</small></div><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="system">Как в устройстве</option></select></div>
-        <div class="setting-row"><div><b>Имя помощника</b><small>Как будет называться ассистент</small></div><input id="assistantName" value="Smart Brain" maxlength="32"></div>
-        <div class="setting-row"><div><b>Сохранение данных</b><small>История и память хранятся в этом браузере</small></div><span class="status active-status">Включено</span></div>
-        <div class="ai-connection-box"><div class="eyebrow">SMART BRAIN CORE</div><h2>Подключение настоящего ИИ</h2><p>Укажи URL своего Worker и отдельный токен приложения. Ключ провайдера модели вводится только в настройках сервера, не здесь. После подключения последние сообщения текущего диалога будут отправляться выбранному провайдеру.</p><label for="apiEndpoint">АДРЕС WORKER</label><input id="apiEndpoint" type="url" inputmode="url" placeholder="https://your-worker.workers.dev"><label for="appToken">ТОКЕН ПРИЛОЖЕНИЯ</label><input id="appToken" type="password" autocomplete="off" placeholder="APP_ACCESS_TOKEN"><div class="inline-actions"><button class="secondary-btn" id="testAIConnection" type="button">Проверить сервер</button><button class="primary-btn" id="saveAIConnection" type="button">Сохранить</button></div><small>Токен хранится в локальном хранилище браузера на этом устройстве. Не используй этот режим для публичного доступа.</small></div>
-        <div class="setting-row"><div><b>Экспорт резервной копии</b><small>Скачай копию всех локальных данных</small></div><button class="secondary-btn" id="exportSettings">Экспорт</button></div>
-        <div class="setting-row"><div><b>Импорт резервной копии</b><small>Восстанови данные из JSON-файла Smart Brain</small></div><label class="secondary-btn file-label">Выбрать файл<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
-        <div class="setting-row danger-row"><div><b>Удалить локальные данные</b><small>Удалит историю, память и задачи с этого устройства</small></div><button class="danger-btn" id="resetAll">Сбросить</button></div></div>
-        <div class="build-note">SMART BRAIN · VERSION 2.1 · PERSONAL AI WORKSPACE</div>
-      </div>
-    </section>
-  </main>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<script src="app.js"></script>
-</body>
-</html>
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#" data-page="home"><span class="brand-orb">✳</span><span><b>SMART BRAIN</b><small>PERSONAL AI OS</small></span></a>
+ <button class="new-chat" id="newChat"><span>＋</span> Новый диалог</button>
+ <div class="side-label">WORKSPACE</div>
+ <nav class="nav">
+  <button class="nav-item active" data-page="home"><i>⌂</i> Обзор</button>
+  <button class="nav-item" data-page="chat"><i>◉</i> ИИ-ассистент <span class="nav-dot"></span></button>
+  <button class="nav-item" data-page="memory"><i>⌘</i> Моя память</button>
+  <button class="nav-item" data-page="tools"><i>✧</i> Инструменты</button>
+  <button class="nav-item" data-page="device"><i>▣</i> Смартфон</button>
+  <button class="nav-item" data-page="connections"><i>⤳</i> Подключения</button>
+ </nav>
+ <div class="side-label history-label">ПОСЛЕДНИЕ ДИАЛОГИ <button id="clearChats">Очистить</button></div><div class="chat-list" id="chatList"></div>
+ <div class="sidebar-bottom"><div class="connection-mini"><i></i><span><b id="sideStatus">Локальный режим</b><small id="sideModel">Модель не подключена</small></span></div><button class="nav-item" data-page="settings"><i>⚙</i> Настройки</button><div class="version">SMART BRAIN · V3.0 CONCEPT</div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main class="main-area">
+<header class="topbar"><button class="icon-btn menu-btn" id="menuBtn">☰</button><div class="crumb">SMART BRAIN <span>/</span> <b id="pageName">Обзор</b></div><div class="top-actions"><span class="status-pill" id="statusPill"><i></i> OFFLINE</span><button class="icon-btn" id="exportTop" title="Экспорт">⇩</button><div class="user-chip">D<span>✦</span></div></div></header>
+<section class="page active" id="page-home">
+ <div class="hero"><div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> ТВОЙ ПЕРСОНАЛЬНЫЙ AI WORKSPACE</div><h1>Больше чем чат.<br><em>Твой цифровой разум.</em></h1><p>Одна панель для идей, задач, знаний и умных действий. Настраивай помощника под себя — функции смартфона доступны только с твоего разрешения.</p><div class="hero-actions"><button class="primary-btn" data-go="chat">✦ Начать общение</button><button class="ghost-btn" data-go="device">Настроить смартфон ↗</button></div></div><div class="hero-visual"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><div class="core-orb"><span>✳</span></div><div class="orbit-label ol1">THINK</div><div class="orbit-label ol2">CREATE</div><div class="orbit-label ol3">CONNECT</div></div></div>
+ <div class="stats-grid"><article class="stat-card"><span>ДИАЛОГИ</span><b id="statChats">0</b><small>Твоя история общения</small></article><article class="stat-card"><span>ЗАПОМНЕННО</span><b id="statMemory">0</b><small>Факты и идеи</small></article><article class="stat-card"><span>ЗАДАЧИ</span><b id="statTasks">0</b><small>В работе</small></article><article class="stat-card"><span>УСТРОЙСТВО</span><b id="statPerms">0/5</b><small>Разрешений включено</small></article></div>
+ <div class="section-head"><div><div class="eyebrow">QUICK LAUNCH</div><h2>Что будем делать?</h2></div><span class="muted">Быстрый доступ</span></div>
+ <div class="quick-grid"><button class="quick-card" data-go="chat"><span class="quick-icon cyan">✧</span><b>Поговорить с ИИ</b><small>Идеи, вопросы, планы</small><span class="arrow">↗</span></button><button class="quick-card" data-go="memory"><span class="quick-icon purple">⌘</span><b>Открыть память</b><small>Твои знания и заметки</small><span class="arrow">↗</span></button><button class="quick-card" data-go="tools"><span class="quick-icon orange">◷</span><b>Мои задачи</b><small>Планируй и действуй</small><span class="arrow">↗</span></button><button class="quick-card" data-go="device"><span class="quick-icon green">▣</span><b>Функции смартфона</b><small>Голос, камера, геолокация</small><span class="arrow">↗</span></button></div>
+ <div class="section-head"><div><div class="eyebrow">PERSONAL CONTROL</div><h2>Центр управления</h2></div></div><div class="control-strip"><div><span class="control-symbol">◈</span><span><b>ИИ-провайдер</b><small id="homeProvider">Не подключён</small></span></div><button class="text-link" data-go="connections">Настроить ↗</button></div>
+</section>
+<section class="page" id="page-chat"><div class="chat-layout"><div class="chat-heading"><div><div class="eyebrow">YOUR AI COMPANION</div><h1>Давай <em>создавать.</em></h1><p>Свободный диалог с подключённой моделью. История остаётся на этом устройстве.</p></div><button class="secondary-btn" id="chatNew">＋ Новый чат</button></div><div class="messages" id="messages"><div class="chat-empty"><div class="empty-orb">✳</div><h2>Я на связи.</h2><p>Спроси что угодно или выбери быстрый старт.</p><div class="prompt-grid"><button data-prompt="Помоги придумать необычную идею для проекта">✦ Придумать идею</button><button data-prompt="Составь мне реалистичный план на сегодня">◷ План на день</button><button data-prompt="Расскажи, как мы можем улучшить Smart Brain">⌘ Развить Smart Brain</button></div></div></div><form class="composer" id="chatForm"><textarea id="chatInput" rows="1" placeholder="Напиши сообщение..." aria-label="Сообщение"></textarea><div class="composer-tools"><button type="button" class="tool-icon-btn" id="voiceInput" title="Голосовой ввод">🎙</button><button type="button" class="tool-icon-btn" id="speakLast" title="Озвучить последний ответ">🔊</button><span>Enter — отправить</span><button class="send-btn" type="submit">↑</button></div></form><div class="privacy-line">✦ AI ответы требуют подключения модели · Действия со смартфоном всегда под твоим контролем</div></div></section>
+<section class="page" id="page-memory"><div class="page-heading"><div class="eyebrow">PERSONAL KNOWLEDGE BASE</div><h1>Твоя <em>память.</em></h1><p>Сохраняй идеи, важные факты и правила. Всё хранится локально на устройстве.</p></div><div class="panel memory-form"><label>НОВАЯ ЗАПИСЬ</label><textarea id="memoryText" rows="3" placeholder="Что важно запомнить?"></textarea><div class="inline-row"><select id="memoryCategory"><option>Общее</option><option>Цели</option><option>Идеи</option><option>Проекты</option><option>Предпочтения</option></select><button class="primary-btn" id="saveMemory">Сохранить в память</button></div></div><div class="section-head"><h2>Сохранённое</h2><input class="search" id="memorySearch" placeholder="⌕ Поиск..."></div><div class="memory-grid" id="memoryEntries"></div></section>
+<section class="page" id="page-tools"><div class="page-heading"><div class="eyebrow">BUILT-IN TOOLS</div><h1>Твои <em>инструменты.</em></h1><p>Набор повседневных инструментов, которые работают прямо в приложении.</p></div><div class="tool-grid"><article class="tool-card"><div class="tool-icon orange">◷</div><h2>Планировщик</h2><p>Добавляй задачи и отмечай выполненное.</p><div class="inline-row"><input id="taskInput" placeholder="Новая задача..."><button class="primary-btn" id="addTask">Добавить</button></div><div id="taskList" class="task-list"></div></article><article class="tool-card"><div class="tool-icon purple">⇩</div><h2>Резервная копия</h2><p>Скачай свои диалоги, память и настройки.</p><button class="secondary-btn" id="exportData">Экспортировать данные</button></article><article class="tool-card"><div class="tool-icon cyan">⌕</div><h2>Поиск по памяти</h2><p>Найди сохранённые знания по словам.</p><button class="secondary-btn" data-go="memory">Открыть поиск ↗</button></article><article class="tool-card"><div class="tool-icon green">◉</div><h2>Поделиться</h2><p>Поделись Smart Brain с близкими.</p><button class="secondary-btn" id="shareApp">Поделиться приложением</button></article></div></section>
+<section class="page" id="page-device"><div class="page-heading"><div class="eyebrow">ANDROID DEVICE BRIDGE</div><h1>Мой <em>смартфон.</em></h1><p>Разрешай только те функции, которые нужны. Браузер покажет системный запрос, а доступ можно отозвать в настройках Android.</p></div><div class="notice"><b>Твой контроль — всегда.</b><p>Smart Brain не может незаметно управлять всеми приложениями или нажимать любые кнопки Android. Здесь доступны только разрешённые браузером функции.</p></div><div class="device-grid">
+<article class="device-card"><span class="device-icon">🎙</span><div><b>Микрофон и голос</b><small>Голосовой ввод команд</small></div><span class="permission-state" id="micState">Не проверено</span><button class="secondary-btn" id="micAction">Проверить микрофон</button></article>
+<article class="device-card"><span class="device-icon">📷</span><div><b>Камера</b><small>Открыть камеру с твоего разрешения</small></div><span class="permission-state" id="cameraState">Не проверено</span><button class="secondary-btn" id="cameraAction">Открыть камеру</button></article>
+<article class="device-card"><span class="device-icon">📍</span><div><b>Геолокация</b><small>Получить местоположение по запросу</small></div><span class="permission-state" id="geoState">Не проверено</span><button class="secondary-btn" id="geoAction">Запросить доступ</button></article>
+<article class="device-card"><span class="device-icon">🔔</span><div><b>Уведомления</b><small>Локальные уведомления приложения</small></div><span class="permission-state" id="notifyState">Не проверено</span><button class="secondary-btn" id="notifyAction">Разрешить уведомления</button></article>
+<article class="device-card"><span class="device-icon">📳</span><div><b>Вибрация</b><small>Короткий тактильный отклик</small></div><span class="permission-state" id="vibrateState">Доступно</span><button class="secondary-btn" id="vibrateAction">Проверить вибрацию</button></article>
+<article class="device-card"><span class="device-icon">🔗</span><div><b>Быстрые переходы</b><small>Открыть системные приложения и сайты</small></div><span class="permission-state">Без разрешения</span><div class="shortcut-row"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube ↗</a><a href="https://maps.google.com/" target="_blank" rel="noopener">Карты ↗</a><a href="https://mail.google.com/" target="_blank" rel="noopener">Почта ↗</a></div></article>
+</div><div class="panel camera-panel" id="cameraPanel" hidden><div class="section-head"><h2>Предпросмотр камеры</h2><button class="text-link" id="closeCamera">Закрыть</button></div><video id="cameraVideo" autoplay playsinline muted></video></div><div class="panel" id="deviceResult" hidden></div></section>
+<section class="page" id="page-connections"><div class="page-heading"><div class="eyebrow">MODEL HUB</div><h1>Центр <em>подключений.</em></h1><p>Подключим внешнюю языковую модель через защищённый сервер. API-ключи никогда не вводятся в сам сайт.</p></div><article class="provider-card featured"><div class="provider-logo">G</div><div class="provider-copy"><span class="tag">РЕКОМЕНДУЕМ · FREE TIER</span><h2>Groq Cloud</h2><p>Быстрые модели с бесплатным лимитом для тестов. Поддерживает совместимый API.</p><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Создать API-ключ ↗</a></div><span class="provider-status" id="groqStatus">Не подключён</span></article><div class="panel connection-settings"><div class="section-head"><h2>Подключение сервера</h2><span class="muted">Cloudflare Worker</span></div><label>АДРЕС WORKER</label><input id="apiEndpoint" type="url" placeholder="https://your-worker.workers.dev"><label>ТОКЕН ПРИЛОЖЕНИЯ</label><input id="appToken" type="password" autocomplete="off" placeholder="Токен хранится только на устройстве"><div class="inline-row"><button class="secondary-btn" id="testAIConnection">Проверить соединение</button><button class="primary-btn" id="saveAIConnection">Сохранить подключение</button></div><p class="hint">Ключ Groq добавляется в Cloudflare как Secret MODEL_API_KEY. Не вставляй его сюда и не отправляй в чат.</p></div><div class="provider-list"><div class="provider-row"><span>◈</span><div><b>Groq · GPT-OSS 120B</b><small>Основная рекомендуемая модель</small></div><span class="tag">Быстрая</span></div><div class="provider-row"><span>◇</span><div><b>Другие OpenAI-compatible API</b><small>Можно будет добавить позже</small></div><span class="tag muted-tag">План</span></div></div></section>
+<section class="page" id="page-settings"><div class="page-heading"><div class="eyebrow">PERSONALIZATION</div><h1>Настройки <em>системы.</em></h1><p>Сделай помощника удобным для себя.</p></div><div class="settings-grid"><div class="panel settings-panel"><h2>Внешний вид</h2><div class="setting-row"><span><b>Тема оформления</b><small>Выбери стиль приложения</small></span><select id="themeSelect"><option value="dark">Космическая</option><option value="light">Светлая</option><option value="system">Как в устройстве</option></select></div><div class="setting-row"><span><b>Имя помощника</b><small>Как его называть</small></span><input id="assistantName" value="Smart Brain" maxlength="32"></div><div class="setting-row"><span><b>Стиль ответов</b><small>Предпочтительная манера общения</small></span><select id="responseStyle"><option value="friendly">Дружелюбный</option><option value="concise">Краткий</option><option value="detailed">Подробный</option><option value="creative">Креативный</option></select></div><div class="setting-row"><span><b>Температура модели</b><small>Креативность ответов</small></span><input id="temperature" type="range" min="0" max="1.5" step=".1" value=".7"></div><div class="setting-row"><span><b>Озвучивать ответы</b><small>Использовать синтез речи браузера</small></span><input type="checkbox" id="autoSpeak"></div></div><div class="panel settings-panel"><h2>Приватность и данные</h2><div class="setting-row"><span><b>Локальная история</b><small>Диалоги хранятся в браузере</small></span><span class="tag">Включено</span></div><div class="setting-row"><span><b>Экспорт данных</b><small>Скачай копию перед очисткой</small></span><button class="secondary-btn" id="exportSettings">Экспорт</button></div><div class="setting-row"><span><b>Импорт данных</b><small>Восстанови резервную копию</small></span><label class="secondary-btn file-label">Выбрать файл<input type="file" id="importFile" accept=".json,application/json" hidden></label></div><div class="setting-row danger-row"><span><b>Сброс приложения</b><small>Удалит историю, память и задачи</small></span><button class="danger-btn" id="resetAll">Сбросить</button></div></div></div></section>
+</main></div><div class="toast" id="toast" role="status"></div><script src="app.js"></script>
+</body></html>
