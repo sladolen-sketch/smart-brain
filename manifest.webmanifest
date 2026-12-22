@@ -1,17 +1,17 @@
 {
-  "name": "Smart Brain — личный ИИ",
-  "short_name": "Smart Brain",
-  "lang": "ru",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b1220",
-  "theme_color": "#101a2d",
-  "description": "Личный интеллектуальный проект Smart Brain",
-  "icons": [
-    {"src": "./icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "./icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "./icons/icon-maskable-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable"}
+  "name":"Smart Brain — Personal AI OS",
+  "short_name":"Smart Brain",
+  "lang":"ru",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#080b16",
+  "theme_color":"#080b16",
+  "description":"Персональный ИИ-компаньон и центр управления",
+  "icons":[
+    {"src":"./icons/icon-192.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any"},
+    {"src":"./icons/icon-512.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any"},
+    {"src":"./icons/icon-maskable-512.svg","sizes":"512x512","type":"image/svg+xml","purpose":"maskable"}
   ]
 }
