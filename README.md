@@ -1,44 +1,51 @@
-# Smart Brain 2.1
+# Smart Brain 3.0
 
-Smart Brain is an evolving personal AI workspace. This repository currently contains a mobile-first Progressive Web App (PWA) prototype.
+Smart Brain is a mobile-first personal AI workspace PWA.
 
-## Available now
-- Separate conversations with local history and titles.
-- Local personal memory with categories and keyword search.
-- Simple task list with completion states.
-- Dark, light, and device-based themes.
-- Export and import of a JSON backup.
-- Responsive mobile interface and offline app shell.
+## Version 3.0
+- Redesigned responsive dashboard and mobile navigation.
+- Chat history, local personal memory, task planner, backup export/import.
+- Personalization: theme, assistant name, response style, model temperature, optional speech output.
+- Android browser capabilities with explicit user-triggered permission requests: microphone, camera preview, geolocation, notifications and vibration.
+- Quick links to supported external apps/sites.
+- Secure Cloudflare Worker gateway for connecting an OpenAI-compatible model provider.
 
-## Important: current intelligence level
-The chat currently uses a small local rule-based responder and keyword retrieval from saved memory. It is **not** a trained neural network and is **not connected** to a cloud language model. The interface does not send chat data to an AI provider.
+## AI provider status
+The app does not include a model API key and does not connect directly to a provider from browser JavaScript. The recommended next provider is Groq. Its API is OpenAI-compatible:
+- Endpoint: https://api.groq.com/openai/v1/chat/completions
+- Model: openai/gpt-oss-120b
 
-## Data and privacy
-- Conversations, memory, tasks, and settings are stored in the browser's localStorage on the device.
-- Clearing browser/site data can erase this information. Export a backup regularly.
-- Importing a backup replaces the current local data after confirmation.
-- Do not put secret API keys in this public repository or in browser JavaScript.
+Free access is subject to Groq's current organization-level rate limits and model availability. Check your Groq console before relying on a quota. The provider key must be stored as a Cloudflare Worker secret named MODEL_API_KEY.
 
-## Smart Brain Core gateway
-A first provider-agnostic Cloudflare Worker gateway is now in `core/`. It validates requests, checks an app token, restricts browser origins, and keeps the model provider key server-side. The PWA has Settings → AI connection fields for the Worker URL and app token. See [`core/README.md`](core/README.md) for deployment steps. The app remains local until a Worker and provider are configured.
+## Cloudflare Worker
+The source is in `core/worker.js`. The deployed Worker is expected to be named `smart-brain-core`.
+Set these production variables:
+- `ALLOWED_ORIGINS`: `https://sladolen-sketch.github.io`
+- `MODEL_API_URL`: `https://api.groq.com/openai/v1/chat/completions`
+- `MODEL_NAME`: `openai/gpt-oss-120b`
 
-## Next engineering stages
-1. Add model selection, streaming responses, usage/error handling, and privacy controls.
-3. Add optional speech and image/file workflows.
-4. Add integrations only through supported APIs and with user authorization.
-5. Research small local models that can realistically run on Android hardware.
+Set these production secrets:
+- `MODEL_API_KEY`: Groq API key
+- `APP_ACCESS_TOKEN`: a separate long random app token
 
-## GitHub Pages deployment
-In the repository, open **Settings → Pages**. Select **Deploy from a branch**, choose branch **main** and folder **/(root)**, then save. GitHub Pages will publish the static PWA at:
+Never commit either secret to GitHub or paste it into the chat. Deploy the updated Worker source separately in Cloudflare; updating GitHub does not automatically redeploy the Worker.
 
-`https://sladolen-sketch.github.io/smart-brain/`
+## Android capabilities and limits
+The PWA can request browser-supported capabilities only after a user action and, where required, browser permission. Camera and microphone use browser media APIs; geolocation uses the browser location permission; notifications depend on browser/platform support; vibration depends on device/browser support. A website cannot silently control arbitrary Android apps, tap arbitrary screen controls, read private app data, or bypass Android permission prompts. Deeper automation would require a separate native Android app and explicit OS-level permissions.
 
-After the deployment finishes, open the URL in Chrome on Android and use the browser menu to install/add the app to the home screen.
+## Local data
+Chats, memory, tasks and preferences are stored in the browser's local storage. Clearing site data can erase them. Export a backup regularly. The app-token is stored on this device only; keep this as a private personal installation, not a public multi-user service.
+
+## GitHub Pages
+Published app:
+https://sladolen-sketch.github.io/smart-brain/
+
+After GitHub Pages updates, close and reopen the installed PWA or refresh the site to load the new service-worker cache.
 
 ## Files
 - `index.html` — app structure
-- `styles.css` — responsive visual design and themes
-- `app.js` — local app state, memory, tasks, chat and backup logic
-- `manifest.webmanifest` — PWA metadata
+- `styles.css` — responsive visual design
+- `app.js` — application logic, local state, chat and device APIs
 - `sw.js` — offline cache
-- `icons/` — app icons
+- `manifest.webmanifest` — PWA metadata
+- `core/worker.js` — secure provider gateway
