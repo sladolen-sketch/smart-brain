@@ -214,3 +214,47 @@ body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opaci
  .launch-grid>.sb-card-motion:nth-child(3n),.power-grid>.sb-card-motion:nth-child(3n){transform:translate3d(28px,25px,0) scale(.95)}
  .launch-grid>.sb-card-motion.sb-card-in,.power-grid>.sb-card-motion.sb-card-in{transform:translate3d(0,0,0) scale(1)}
 }
+
+
+/* SMART BRAIN 5.5 — tactile, layered motion */
+:root{--sb-ease:cubic-bezier(.16,1,.3,1)}
+button,a,[role="button"],.launch-tile,.power-tile,.quick-card,.stat-card{
+ -webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;
+}
+button,a,[role="button"],.launch-tile,.power-tile,.quick-card{
+ transition:transform .24s var(--sb-ease),filter .24s ease,box-shadow .3s ease,border-color .3s ease;
+}
+.sb-pressing{
+ transform:translate3d(0,2px,0) scale(.955)!important;
+ filter:brightness(1.22) saturate(1.12)!important;
+ box-shadow:inset 0 2px 12px #0005,0 0 0 2px #9c7bff55,0 0 26px #8f70ff35!important;
+ transition:transform .09s ease,filter .09s ease,box-shadow .09s ease!important;
+}
+.sb-pressing:after{
+ content:"";position:absolute;left:var(--tap-x,50%);top:var(--tap-y,50%);
+ width:12px;height:12px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#fff9 0%,#a78bfa55 38%,transparent 72%);
+ transform:translate(-50%,-50%) scale(0);
+ animation:sbTapRipple .52s ease-out forwards;
+}
+@keyframes sbTapRipple{to{transform:translate(-50%,-50%) scale(13);opacity:0}}
+.page.active{animation:sbPageArrive .72s var(--sb-ease) both}
+@keyframes sbPageArrive{
+ 0%{opacity:0;transform:translate3d(0,34px,0) scale(.982);filter:blur(8px)}
+ 58%{opacity:1;filter:blur(0)}
+ 78%{transform:translate3d(0,-4px,0) scale(1.004)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+.mobile-dock button.active{animation:sbNavSelect .42s var(--sb-ease) both}
+@keyframes sbNavSelect{0%{transform:scale(.88)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+.primary-btn:active,.secondary-btn:active,.send-btn:active,.ghost-btn:active{filter:brightness(1.2)}
+@media(max-width:760px){
+ .sb-pressing{transform:scale(.94)!important}
+ .page.active{animation-duration:.62s}
+}
+@media(prefers-reduced-motion:reduce){
+ .sb-pressing{transform:none!important;filter:none!important;box-shadow:none!important}
+ .sb-pressing:after{animation:none}
+ .page.active,.mobile-dock button.active{animation:none!important}
+}
