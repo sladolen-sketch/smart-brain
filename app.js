@@ -52,117 +52,53 @@ const fileInput=$('#workspaceFiles');if(fileInput)fileInput.onchange=()=>{const 
 const hv=$('#homeVoice');if(hv)hv.onclick=()=>{go('chat');voiceInput()};
 const hs=$('#homeShare');if(hs)hs.onclick=()=>$('#shareApp').click();
 
-/* SMART BRAIN 5.3 · reliable card choreography */
+/* SMART BRAIN 5.4 — scroll card animation, robust fallback */
 (function(){
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const selector=[
-  '.hero-premium','.stats-grid','.stat-card','.section-head','.quick-card',
-  '.launch-tile','.power-tile','.home-panel','.panel','.agent-card',
-  '.tool-card','.device-card','.provider-card','.settings-panel','.memory-card',
-  '.calendar-summary>div','.file-drop','.chat-heading','.composer','.voice-center',
-  '.prompt-grid button','.device-grid> *','.tool-grid> *','.agent-grid> *',
-  '.memory-grid> *','.launch-grid> *','.quick-grid> *','.power-grid> *'
- ].join(',');
- let observer=null,raf=0;
- const staged=new WeakSet();
- function stage(node,index){
-  if(staged.has(node))return;
-  staged.add(node);
-  node.classList.add('motion-reveal');
-  node.classList.add(index%2?'motion-from-right':'motion-from-left');
-  node.style.setProperty('--motion-delay',Math.min(index%6,5)*75+'ms');
-  if(reduce){node.classList.add('is-visible');return}
-  if(observer)observer.observe(node);
-  else node.classList.add('is-visible');
+ const cardSelector='.launch-tile,.power-tile,.quick-card,.stat-card,.home-panel,.agent-card,.tool-card,.device-card,.provider-card,.settings-panel,.memory-grid>*,.tool-grid>*,.device-grid>*,.launch-grid>*,.quick-grid>*,.power-grid>*';
+ let io=null;
+ if('IntersectionObserver'in window){
+  io=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add('sb-card-in');io.unobserve(entry.target)}
+  }),{threshold:0.01,rootMargin:'0px 0px -2% 0px'});
  }
- function collect(root){
-  if(!root)return;
-  const nodes=[...root.querySelectorAll(selector)];
-  // Add the root itself when a page-level card is refreshed.
-  nodes.forEach((node,index)=>stage(node,index));
- }
- function playPageMotion(){
-  const page=document.querySelector('.page.active');
+ function animateCards(root){
+  const page=root||document.querySelector('.page.active');
   if(!page)return;
-  collect(page);
-  if(reduce)return;
-  const nodes=[...page.querySelectorAll('.motion-reveal')];
-  nodes.forEach(node=>{node.classList.remove('is-visible');if(observer)observer.unobserve(node)});
-  requestAnimationFrame(()=>{
-   nodes.forEach((node,index)=>{
-    node.style.setProperty('--motion-delay',Math.min(index%6,5)*65+'ms');
-    if(observer)observer.observe(node);
-    const rect=node.getBoundingClientRect();
-    if(rect.top<innerHeight*.92&&rect.bottom>0)requestAnimationFrame(()=>node.classList.add('is-visible'));
-   });
+  const cards=[...page.querySelectorAll(cardSelector)];
+  cards.forEach((card,index)=>{
+   card.classList.remove('sb-card-in');
+   card.classList.add('sb-card-motion');
+   card.style.setProperty('--sb-delay',(index%8)*70+'ms');
+   if(io)io.observe(card);
+   else requestAnimationFrame(()=>card.classList.add('sb-card-in'));
   });
- }
- window.refreshMotion=playPageMotion;
- window.playPageMotion=playPageMotion;
- if('IntersectionObserver'in window&&!reduce){
-  observer=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{
-    if(entry.isIntersecting){
-     entry.target.classList.add('is-visible');
-     observer.unobserve(entry.target);
-    }
-   });
-  },{threshold:.04,rootMargin:'0px 0px -6% 0px'});
- }
- // Dynamic cards created by chat, tools and dashboard widgets are animated too.
- const mutation=new MutationObserver(records=>{
-  const page=document.querySelector('.page.active');if(!page)return;
-  let changed=false;
-  records.forEach(record=>record.addedNodes.forEach(node=>{
-   if(node.nodeType===1){
-    if(node.matches?.(selector))stage(node,0);
-    collect(node);changed=true;
-   }
+  // Ensure the first visible cards animate immediately on every screen open.
+  requestAnimationFrame(()=>cards.forEach(card=>{
+   const r=card.getBoundingClientRect();
+   if(r.top<innerHeight&&r.bottom>0)card.classList.add('sb-card-in');
   }));
-  if(changed&&observer)requestAnimationFrame(()=>collect(page));
- });
- const activePage=document.querySelector('.page.active');
- if(activePage)mutation.observe(activePage,{childList:true,subtree:true});
- function attachPageObserver(){
-  const pages=document.querySelectorAll('.page');
-  pages.forEach(page=>mutation.observe(page,{childList:true,subtree:true}));
  }
- attachPageObserver();
- const progress=document.getElementById('scrollProgress');
- const topBtn=document.getElementById('backToTop');
- let scrollPending=false;
- function onScroll(){
-  if(scrollPending)return;scrollPending=true;
+ window.refreshMotion=animateCards;
+ window.playPageMotion=animateCards;
+ document.addEventListener('click',event=>{
+  const nav=event.target.closest('[data-page]');
+  if(nav)setTimeout(()=>animateCards(),80);
+ },true);
+ addEventListener('pageshow',()=>animateCards());
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>animateCards(),{once:true});
+ else animateCards();
+ const progress=document.getElementById('scrollProgress'),topBtn=document.getElementById('backToTop');
+ let pending=false;
+ addEventListener('scroll',()=>{
+  if(pending)return;pending=true;
   requestAnimationFrame(()=>{
    const max=document.documentElement.scrollHeight-innerHeight;
    if(progress)progress.style.width=(max>0?scrollY/max*100:0)+'%';
    if(topBtn)topBtn.classList.toggle('visible',scrollY>420);
-   scrollPending=false;
+   pending=false;
   });
- }
- addEventListener('scroll',onScroll,{passive:true});
- addEventListener('resize',onScroll,{passive:true});
- onScroll();
- if(topBtn)topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
- if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-  document.addEventListener('pointermove',event=>{
-   const card=event.target.closest('.quick-card,.launch-tile,.power-tile,.agent-card,.stat-card,.tool-card,.device-card');
-   if(!card)return;
-   const rect=card.getBoundingClientRect();
-   const px=(event.clientX-rect.left)/rect.width;
-   const py=(event.clientY-rect.top)/rect.height;
-   card.style.setProperty('--tilt-x',((px-.5)*4).toFixed(2)+'deg');
-   card.style.setProperty('--tilt-y',((.5-py)*4).toFixed(2)+'deg');
-  },{passive:true});
-  document.addEventListener('pointerout',event=>{
-   const card=event.target.closest('.quick-card,.launch-tile,.power-tile,.agent-card,.stat-card,.tool-card,.device-card');
-   if(card&&!card.contains(event.relatedTarget)){
-    card.style.setProperty('--tilt-x','0deg');card.style.setProperty('--tilt-y','0deg');
-   }
-  });
- }
- playPageMotion();
- addEventListener('pageshow',playPageMotion);
+ },{passive:true});
+ if(topBtn)topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 })();
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
