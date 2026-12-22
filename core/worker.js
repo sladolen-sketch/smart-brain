@@ -36,8 +36,7 @@ function constantTimeEqual(a, b) {
 
 export default {
   async fetch(request, env) {
-    const modelApiUrl = env.MODEL_API_URL || "https://api.groq.com/openai/v1/chat/completions";
-    const modelName = env.MODEL_NAME || "openai/gpt-oss-120b";
+    const modelName = env.MODEL_NAME || "@cf/zai-org/glm-4.7-flash";
     const origin = allowedOrigin(request, env);
     if (request.method === "OPTIONS") {
       if (!origin) return response({ error: "Origin not allowed" }, 403);
@@ -53,13 +52,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET") {
       if (!origin) return response({ error: "Origin not allowed" }, 403);
-      return response({ ok: true, modelConfigured: Boolean(modelApiUrl && env.MODEL_API_KEY && modelName) }, 200, origin);
+      return response({ ok: true, modelConfigured: Boolean(env.AI && modelName) }, 200, origin);
     }
     if (url.pathname !== "/api/chat" || request.method !== "POST") {
       return response({ error: "Not found" }, 404, origin);
     }
     if (!origin) return response({ error: "Origin not allowed" }, 403);
-    if (!env.APP_ACCESS_TOKEN || !modelApiUrl || !env.MODEL_API_KEY || !modelName) {
+    if (!env.APP_ACCESS_TOKEN || !env.AI || !modelName) {
       return response({ error: "Gateway is not configured. Add the required Worker secrets and variables." }, 503, origin);
     }
 
@@ -97,28 +96,14 @@ export default {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45000);
     try {
-      const upstream = await fetch(modelApiUrl, {
-        method: "POST",
-        headers: {
-          "authorization": `Bearer ${env.MODEL_API_KEY}`,
-          "content-type": "application/json"
-        },
-        body: JSON.stringify({
-          model: modelName,
-          messages,
-          temperature: Number.isFinite(body.temperature) ? Math.min(2, Math.max(0.1, body.temperature)) : 0.7,
-          stream: false
-        }),
-        signal: controller.signal
+      const payload = await env.AI.run(modelName, {
+        messages,
+        temperature: Number.isFinite(body.temperature) ? Math.min(2, Math.max(0.1, body.temperature)) : 0.7,
+        max_tokens: 2048
       });
-      const payload = await upstream.json().catch(() => null);
-      if (!upstream.ok) {
-        // Do not forward provider response bodies; they can contain sensitive diagnostics.
-        return response({ error: "The model provider returned an error", providerStatus: upstream.status }, 502, origin);
-      }
-      const answer = payload?.choices?.[0]?.message?.content;
+      const answer = payload?.response || payload?.choices?.[0]?.message?.content;
       if (typeof answer !== "string" || !answer.trim()) {
-        return response({ error: "The model provider returned an empty response" }, 502, origin);
+        return response({ error: "Workers AI returned an empty response" }, 502, origin);
       }
       return response({ answer: answer.trim(), model: modelName }, 200, origin);
     } catch (error) {
