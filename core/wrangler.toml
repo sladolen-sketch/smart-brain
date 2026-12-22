@@ -8,3 +8,6 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://sladolen-sketch.github.io"
 # MODEL_API_URL, MODEL_NAME are provider-specific non-secret settings.
 # Set them in the Worker dashboard or with wrangler secret/vars commands.
+
+[ai]
+binding = "AI"
