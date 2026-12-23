@@ -153,7 +153,7 @@ function connectionErrorMessage(error){
 async function loadAIModels(silent=true){
  const select=$('#aiModelSelect');
  if(!select)return false;
- const ep=(state.settings.apiEndpoint||'').trim().replace(/\\/+$/,'');
+ const ep=(state.settings.apiEndpoint||'').trim().replace(/\/+$/,'');
  const tok=(state.settings.appToken||'').trim();
  if(!ep||!tok){select.innerHTML='<option value="">Сначала подключи сервер</option>';return false}
  try{
@@ -198,8 +198,8 @@ async function verifySavedConnection(silent=true){
   const response=await fetch(ep+'/api/verify',{method:'GET',headers:{'authorization':'Bearer '+tok},cache:'no-store'});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(data.error||'HTTP '+response.status);
-  aiVerified=true;renderSettings();
-  if(!silent)notify('Сервер подключён. Модель: '+(data.model||'Gemini'));
+  aiVerified=true;renderSettings();await loadAIModels(true);
+  if(!silent)notify('Сервер подключён. Провайдеры: '+((data.providers||[]).length||1));
   return true;
  }catch(error){
   aiVerified=false;renderSettings();
