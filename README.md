@@ -43,3 +43,23 @@ The app can request browser-supported camera, microphone, geolocation and notifi
 ## Data and privacy
 
 Chats, memory, tasks and settings are stored in the browser on this device. Export backups regularly. The app token is stored locally in the browser; keep it private.
+
+
+## Multiple AI providers
+
+The Render API gateway supports these providers. Add only the provider keys you want to enable under the Render service's **Environment** page; keys remain on the server:
+
+- `GEMINI_API_KEY` — Google Gemini (required for the current default)
+- `OPENAI_API_KEY` — OpenAI
+- `ANTHROPIC_API_KEY` — Claude
+- `DEEPSEEK_API_KEY` — DeepSeek
+- `MISTRAL_API_KEY` — Mistral
+- `GROQ_API_KEY` — Groq-hosted models
+- `XAI_API_KEY` — xAI Grok
+- `OPENROUTER_API_KEY` — OpenRouter model catalogue
+
+Optional model overrides: `GEMINI_MODEL`, `OPENAI_MODEL`, `ANTHROPIC_MODEL`, `DEEPSEEK_MODEL`, `MISTRAL_MODEL`, `GROQ_MODEL`, `XAI_MODEL`, `OPENROUTER_MODEL`. The app discovers configured providers from the authenticated `GET /api/models` endpoint. Provider API keys must never be placed in frontend code or sent in chat.
+
+## Offline knowledge and local inference — planned
+
+The current PWA caches its application shell and keeps chat history and personal memory on-device. It does **not** yet contain a downloadable local language model or a broad offline reference library. Full offline answers require both a local inference runtime/model compatible with the Android device and offline reference documents/indexes. These assets can be large, so device compatibility, free storage, model licensing, and download controls must be handled before enabling offline model downloads.
