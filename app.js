@@ -201,7 +201,7 @@ async function checkLocalAIReadiness(){
  let storageText='Оценка хранилища недоступна';
  try{if(navigator.storage?.estimate){const estimate=await navigator.storage.estimate();if(Number.isFinite(estimate.quota)&&Number.isFinite(estimate.usage)){const free=Math.max(0,estimate.quota-estimate.usage);storageText='Около '+(free/1073741824).toFixed(1)+' ГБ доступно веб-хранилищу; это не весь свободный объём телефона'}}}catch{}
  add('Локальное хранилище',storageText,'info');
- add('Нативный движок LLM','Пока не интегрирован в APK. Генерация ответов офлайн ещё не работает.','warn');
+ const nativeEngine=window.SmartBrainLocalEngine;add('Нативный движок LLM',nativeEngine?.isNative?.()?'Мост llama.cpp подключён. Скачай и загрузи модель ниже.':'Нативный движок доступен в APK-сборке; веб-версия использует онлайн-подключение.','info');
  add('Следующий технический этап','Подключить Android inference runtime, затем измерить загрузку, скорость, нагрев и стабильность на этом телефоне.','info');
 }
 async function refreshLocalModelUI(){
