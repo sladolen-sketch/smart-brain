@@ -30,7 +30,7 @@ If the Blueprint has already been created and a secret must be changed later, ed
 - Never commit `GEMINI_API_KEY` or `APP_ACCESS_TOKEN`.
 - Never put the Gemini API key into the PWA.
 - The API gateway validates the app token, restricts CORS to the GitHub Pages origin, limits request size and message count, and applies an upstream timeout.
-- The app token is stored locally in the browser. Keep this as a personal installation, not a public multi-user service.
+- In the Android APK, the app token is migrated into AES-GCM encrypted Android Keystore-backed storage; the plaintext is removed from the app's persistent WebView storage after successful migration. The PWA/browser fallback still stores the token in browser local storage, so keep it on a trusted personal device.
 
 ## Hosting notes
 
@@ -42,7 +42,7 @@ The app can request browser-supported camera, microphone, geolocation and notifi
 
 ## Data and privacy
 
-Chats, memory, tasks and settings are stored in the browser on this device. Export backups regularly. The app token is stored locally in the browser; keep it private.
+Chats, memory, tasks and settings are stored in the browser on this device. Export backups regularly. Android APK builds store the API token encrypted with Android Keystore; browser/PWA builds use local storage as a compatibility fallback.
 
 
 ## Multiple AI providers
