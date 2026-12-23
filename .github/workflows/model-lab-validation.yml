@@ -1,0 +1,41 @@
+name: Smart Brain code and model-lab validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "server.js"
+      - "model-lab/**"
+      - ".github/workflows/model-lab-validation.yml"
+  pull_request:
+    paths:
+      - "app.js"
+      - "server.js"
+      - "model-lab/**"
+      - ".github/workflows/model-lab-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check server.js
+      - name: Compile Python training script
+        run: python -m py_compile model-lab/train_lora.py
