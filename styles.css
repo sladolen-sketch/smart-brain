@@ -272,3 +272,19 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 @keyframes sbViewIn{from{opacity:0;filter:blur(7px);transform:translateY(18px) scale(.986)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
 @media(hover:none){.stat-card[data-go]:active{transform:scale(.965);filter:brightness(1.15)}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* SMART BRAIN 5.7 — lighter reveal motion and mobile rendering */
+.sb-card-motion{
+ opacity:0;
+ transform:translate3d(0,28px,0) scale(.985);
+ filter:none;
+ transition:opacity .48s cubic-bezier(.2,.75,.25,1),transform .54s cubic-bezier(.2,.75,.25,1);
+ transition-delay:var(--sb-delay,0ms);
+}
+.sb-card-motion.sb-card-in{opacity:1;transform:translate3d(0,0,0) scale(1)}
+@media(max-width:760px){
+ .sb-card-motion{transform:translate3d(0,20px,0) scale(.99);transition-duration:.4s}
+}
+@media(prefers-reduced-motion:reduce){
+ .sb-card-motion,.sb-card-motion.sb-card-in{opacity:1;transform:none;transition:none}
+}
