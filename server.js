@@ -114,6 +114,30 @@ function configuredProviders() {
     .filter(([id, p]) => Boolean(process.env[p.key]))
     .map(([id, p]) => ({ id, name: p.name, model: p.model, models: p.models }));
 }
+function chooseAutoProvider(messages) {
+  const prompt = [...messages].reverse().find(m => m.role === "user")?.content || "";
+  const text = prompt.toLowerCase();
+  let task = "general";
+  let priorities = ["gemini", "anthropic", "openai", "deepseek", "mistral", "groq", "xai", "openrouter"];
+  if (/(код|программ|javascript|python|typescript|sql|debug|отлад|алгоритм|функци[яи]|скрипт|разработ)/i.test(text)) {
+    task = "coding";
+    priorities = ["deepseek", "anthropic", "openai", "gemini", "groq", "mistral", "openrouter", "xai"];
+  } else if (/(докажи|доказательств|логик|математ|уравнен|рассужд|сравни варианты|сложн(ая|ую) задач|проанализируй)/i.test(text)) {
+    task = "reasoning";
+    priorities = ["deepseek", "gemini", "anthropic", "openai", "mistral", "groq", "openrouter", "xai"];
+  } else if (/(придумай|истори[яю]|сценари|стих|рекламн|креатив|слоган|дизайн|иде[яи])/i.test(text)) {
+    task = "creative";
+    priorities = ["gemini", "openai", "anthropic", "xai", "mistral", "deepseek", "groq", "openrouter"];
+  }
+  const available = new Set(configuredProviders().map(p => p.id));
+  const providerId = priorities.find(id => available.has(id)) || (available.has(DEFAULT_PROVIDER) ? DEFAULT_PROVIDER : "");
+  if (!providerId) return { providerId: DEFAULT_PROVIDER, model: "", task, reason: "Нет доступных провайдеров" };
+  const provider = PROVIDERS[providerId];
+  let model = provider.model;
+  if (task === "reasoning" && providerId === "deepseek" && provider.models.includes("deepseek-reasoner")) model = "deepseek-reasoner";
+  return { providerId, model, task, reason: "Автовыбор по типу задачи; используются только настроенные провайдеры" };
+}
+
 
 function authOk(req) {
   const auth = req.headers.authorization || "";
@@ -250,7 +274,7 @@ async function handle(req, res) {
   }
   if (url.pathname === "/api/models" && req.method === "GET") {
     if (!authOk(req)) return send(res, 401, { error: "Unauthorized" }, origin);
-    return send(res, 200, { providers: configuredProviders(), defaultProvider: DEFAULT_PROVIDER }, origin);
+    return send(res, 200, { providers: [{ id: "auto", name: "Smart Auto · выбор модели под задачу", model: "auto", models: ["auto"] }, ...configuredProviders()], defaultProvider: "auto" }, origin);
   }
   if (url.pathname.startsWith("/api/media/")) {
     if (!authOk(req)) return send(res, 401, { error: "Unauthorized" }, origin);
@@ -311,9 +335,11 @@ async function handle(req, res) {
   try { normalized = normalizeMessages(body.messages); }
   catch (error) { return send(res, error.status || 400, { error: error.message }, origin); }
 
-  const providerId = typeof body.provider === "string" && PROVIDERS[body.provider] ? body.provider : DEFAULT_PROVIDER;
+  const requestedProvider = typeof body.provider === "string" ? body.provider : DEFAULT_PROVIDER;
+  const routing = requestedProvider === "auto" ? chooseAutoProvider(normalized.messages) : null;
+  const providerId = routing ? routing.providerId : (PROVIDERS[requestedProvider] ? requestedProvider : DEFAULT_PROVIDER);
   const provider = PROVIDERS[providerId];
-  const model = typeof body.model === "string" && body.model.trim() ? body.model.trim().slice(0, 160) : provider.model;
+  const model = routing ? routing.model : (typeof body.model === "string" && body.model.trim() ? body.model.trim().slice(0, 160) : provider.model);
   if (!provider || !process.env[provider.key]) {
     return send(res, 503, { error: provider ? provider.name + " is not configured. Add " + provider.key + " in Render Environment." : "Selected AI provider is unavailable." }, origin);
   }
@@ -324,7 +350,7 @@ async function handle(req, res) {
     const temperature = Number.isFinite(body.temperature) ? Math.min(1.5, Math.max(0, body.temperature)) : 0.7;
     const result = await callProvider(providerId, provider, model, normalized.messages, normalized.system, temperature, controller.signal);
     if (!result.answer) return send(res, 502, { error: provider.name + " returned an empty response." }, origin);
-    return send(res, 200, { answer: result.answer, provider: providerId, providerName: provider.name, model: result.model }, origin);
+    return send(res, 200, { answer: result.answer, provider: providerId, providerName: provider.name, model: result.model, requestedProvider, routing: routing ? { task: routing.task, reason: routing.reason } : null }, origin);
   } catch (error) {
     const timedOut = error?.name === "AbortError";
     const message = timedOut ? "Model request timed out" : String(error?.message || "Provider request failed").slice(0, 600);
