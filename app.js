@@ -34,31 +34,21 @@ async function executeAgentAction(api,a,recipient,snapshot){
 async function runAutonomousTask(){
  if(agentRunning)return;
  const api=automationApi(),task=$('#agentTask')?.value.trim(),recipient=$('#agentRecipient')?.value.trim()||'',minutes=Math.max(1,Math.min(720,Number($('#agentDurationMinutes')?.value)||60));
- if(!task)return notify('Сначала опиши поручение');if(!api)return notify('Управление приложениями доступно в Android APK');
- agentRunning=true;agentStopRequested=false;const status=$('#agentStatus'),run=$('#agentRun'),stop=$('#agentStop'),log=$('#agentLog');run.disabled=true;stop.disabled=false;log.textContent='';status.textContent='Подготавливаю фоновую сессию…';
- let backgroundStarted=false;
+ const endpoint=(state.settings.apiEndpoint||'').replace(/\\/+$/,''),token=(state.settings.appToken||'').trim();
+ if(!task)return notify('Сначала опиши поручение');if(!api)return notify('Автономный исполнитель доступен в Android APK');if(!endpoint||!token)return notify('Подключи API и токен в разделе «Подключения».');
+ agentRunning=true;agentStopRequested=false;const status=$('#agentStatus'),run=$('#agentRun'),stop=$('#agentStop');run.disabled=true;stop.disabled=false;status.textContent='Передаю задачу нативному исполнителю Android…';
  try{
-  const service=await api.getStatus();if(!service.connected)throw Error('Включи службу Smart Brain в системных настройках Android.');
-  const appsResult=await api.getInstalledApps(),apps=appsResult.apps||[];if(!apps.length)throw Error('Android не вернул список запускаемых приложений.');
-  await api.startBackgroundSession({durationMinutes:minutes});backgroundStarted=true;
-  const deadline=Date.now()+minutes*60000;let snapshot=(await api.getScreen()).nodes||[];
-  const history=['Установленные приложения (название | packageName): '+apps.map(x=>x.name+' | '+x.packageName).join('; '),'Начальный экран: '+JSON.stringify(snapshot)];
-  status.textContent='Агент работает · лимит '+minutes+' мин · можно свернуть Smart Brain';logAgent('Фоновая сессия запущена на '+minutes+' минут. Доступно приложений: '+apps.length+'.');
-  for(let step=1;step<=1000;step++){
-   if(agentStopRequested)throw Error('Остановлено пользователем.');
-   if(Date.now()>=deadline)throw Error('Время задачи истекло по установленному лимиту.');
-   const plan=await requestAgentStep(task,recipient,history);logAgent('План: '+(plan.summary||plan.action?.type||'обработка'));
-   if(plan.done){status.textContent=plan.summary||'Задача завершена.';logAgent('Задача завершена.');return}
-   if(!plan.action||typeof plan.action.type!=='string')throw Error('Планировщик не вернул действие.');
-   const result=await executeAgentAction(api,plan.action,recipient,snapshot);
-   logAgent('Действие: '+plan.action.type+(result?.message?' — '+result.message:''));await new Promise(r=>setTimeout(r,700));
-   snapshot=(await api.getScreen()).nodes||[];history.push('После шага '+step+' ('+plan.action.type+'): '+JSON.stringify(snapshot));
-   if(!snapshot.length)throw Error('Не удалось проверить результат: Android не вернул структуру экрана.');
-   const remain=Math.max(0,Math.ceil((deadline-Date.now())/60000));status.textContent='Шаг '+step+' · осталось примерно '+remain+' мин';
+  const bridgeStatus=await api.getStatus();if(!bridgeStatus.connected)throw Error('Сначала включи службу Smart Brain в специальных возможностях Android.');
+  const provider=(state.settings.aiProvider==='groq'?'auto':(state.settings.aiProvider||'auto'));
+  await api.startBackgroundSession({durationMinutes:minutes,task,recipient,endpoint,token,provider,model:state.settings.aiModel||''});
+  status.textContent='Независимый Android-исполнитель запущен. Smart Brain можно свернуть.';logAgent('Задача передана нативной службе. WebView больше не выполняет цикл действий.');
+  while(!agentStopRequested){
+   await new Promise(r=>setTimeout(r,2500));
+   const current=await api.getAgentStatus();status.textContent=current.status||'Фоновый исполнитель работает';if(current.step)logAgent('Нативный исполнитель · шаг '+current.step);
+   if(!current.running){status.textContent=current.status||'Фоновая задача завершена.';break;}
   }
-  throw Error('Достигнут технический предел действий за одну сессию.');
- }catch(e){status.textContent='Остановлено: '+(e.message||String(e));logAgent('Остановка: '+(e.message||String(e)));notify('Агент остановлен: '+(e.message||String(e)))}
- finally{if(backgroundStarted){try{await api.stopBackgroundSession()}catch{}}agentRunning=false;run.disabled=false;stop.disabled=true}
+ }catch(e){status.textContent='Не удалось запустить: '+(e.message||String(e));logAgent('Ошибка запуска: '+(e.message||String(e)));notify(e.message||'Ошибка запуска фонового исполнителя')}
+ finally{agentRunning=false;run.disabled=false;stop.disabled=true}
 }
 async function saveVaultSecret(){const api=automationApi(),key=$('#vaultKey')?.value.trim(),value=$('#vaultValue')?.value;if(!api)return notify('Хранилище доступно только в Android APK');if(!key||!value)return notify('Укажи название и значение секрета');try{await api.storeSecret({key,value});$('#vaultValue').value='';$('#vaultStatus').textContent='Секрет зашифрован и сохранён в Android Keystore.';notify('Секрет сохранён локально')}catch(e){notify(e.message||'Не удалось сохранить секрет')}}
 async function deleteVaultSecret(){const api=automationApi(),key=$('#vaultKey')?.value.trim();if(!api||!key)return notify('Укажи ключ секрета');try{await api.deleteSecret({key});$('#vaultStatus').textContent='Секрет удалён.';notify('Секрет удалён')}catch(e){notify(e.message||'Не удалось удалить секрет')}}
@@ -78,7 +68,7 @@ async function initAutomationBridge(){
  const tap=$('#automationTap');if(tap)tap.onclick=async()=>{const api=bridge(),text=$('#automationTarget')?.value?.trim();if(!api||!text)return notify('Укажи точный текст элемента');try{const r=await api.tap({text});notify(r.message||'Нажатие выполнено');await refresh()}catch(e){notify(e.message||'Нажатие не выполнено')}};
  const launch=$('#automationLaunch');if(launch)launch.onclick=async()=>{const api=bridge(),packageName=$('#automationPackage')?.value?.trim();if(!api||!packageName)return notify('Укажи пакет приложения');try{const r=await api.launchApp({packageName});notify(r.message||'Приложение запущено')}catch(e){notify(e.message||'Не удалось открыть приложение')}};
  await refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
- const agentRun=$('#agentRun');if(agentRun)agentRun.onclick=runAutonomousTask;const agentStop=$('#agentStop');if(agentStop)agentStop.onclick=async()=>{agentStopRequested=true;agentStop.disabled=true;try{await bridge()?.stopBackgroundSession()}catch{}show('Останавливаю после текущего действия…')};const vaultSave=$('#vaultSave');if(vaultSave)vaultSave.onclick=saveVaultSecret;const vaultDelete=$('#vaultDelete');if(vaultDelete)vaultDelete.onclick=deleteVaultSecret;
+ const agentRun=$('#agentRun');if(agentRun)agentRun.onclick=runAutonomousTask;const statusApi=bridge();if(statusApi)statusApi.getAgentStatus().then(x=>{if(x.running){const st=$('#agentStatus');if(st)st.textContent=x.status||'Нативный агент продолжает работу';}}).catch(()=>{});const agentStop=$('#agentStop');if(agentStop)agentStop.onclick=async()=>{agentStopRequested=true;agentStop.disabled=true;try{await bridge()?.stopBackgroundSession()}catch{}show('Останавливаю после текущего действия…')};const vaultSave=$('#vaultSave');if(vaultSave)vaultSave.onclick=saveVaultSecret;const vaultDelete=$('#vaultDelete');if(vaultDelete)vaultDelete.onclick=deleteVaultSecret;
 }
 
 function active(){return state.chats.find(c=>c.id===state.activeId)||null}
