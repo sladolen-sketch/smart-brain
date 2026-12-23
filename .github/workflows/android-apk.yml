@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "plugins/android-automation/**"
+      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: write
