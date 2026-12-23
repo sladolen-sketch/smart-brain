@@ -345,3 +345,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 
 /* Pinned conversation controls */
 .chat-entry-row{display:flex;align-items:center;gap:3px;margin:2px 0}.chat-entry-row .chat-entry{flex:1;min-width:0;width:auto}.chat-pin{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#73829e;cursor:pointer;opacity:.65;font-size:12px}.chat-entry-row:hover .chat-pin,.chat-pin:focus-visible{opacity:1;background:#ffffff0b}.chat-pin.pinned{color:#f5c96a;opacity:1}.chat-pin:active{transform:scale(.9)}
+
+/* ChatGPT-like conversation actions */
+.chat-entry-row{gap:2px}.chat-action{flex:0 0 27px;width:27px;height:29px;border:0;border-radius:7px;background:transparent;color:#7e8ba5;cursor:pointer;opacity:.5;font-size:14px}.chat-entry-row:hover .chat-action,.chat-action:focus-visible{opacity:1;background:#ffffff0b}.chat-action.chat-delete:hover{color:#ff8585;background:#ff55551a}.chat-entry-row .chat-entry{padding-right:5px}
