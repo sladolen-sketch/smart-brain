@@ -162,15 +162,29 @@ function voiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechReco
 function setPerm(k,v){localStorage.setItem('sb_perm_'+k,v?'yes':'no');renderDeviceStates();renderHome()}
 async function checkLocalAIReadiness(){
  const out=$('#localAIReadiness');if(!out)return;
- out.textContent='Проверяю графический ускоритель и ресурсы устройства…';
+ out.replaceChildren();
+ const add=(label,value,status='info')=>{
+  const row=document.createElement('div');row.className='local-engine-row';
+  const dot=document.createElement('i');dot.className='local-engine-dot '+status;
+  const copy=document.createElement('span');copy.className='local-engine-copy';
+  const title=document.createElement('b');title.textContent=label;
+  const detail=document.createElement('small');detail.textContent=value;
+  copy.append(title,detail);row.append(dot,copy);out.append(row);
+ };
+ add('Устройство','Galaxy A52 4G · SM-A525F/DS · Snapdragon 720G','good');
+ add('Оперативная память','8 ГБ установлено; Android и другие приложения используют часть памяти','good');
+ add('Профиль первой модели','Начинаем с 1–2B в Q4; 3B проверяем только после замеров','info');
  const memory=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0;
+ add('CPU в браузере',cores?cores+' логических потоков':'Браузер не сообщает число потоков','info');
+ add('Оценка памяти браузером',memory?memory+' ГБ (приблизительная оценка, не полный объём RAM телефона)':'Браузер не раскрывает оценку RAM','info');
  let gpu=false,adapter=null;
  try{if(navigator.gpu){adapter=await navigator.gpu.requestAdapter();gpu=!!adapter}}catch{}
- const details=['Потоков CPU: '+(cores||'неизвестно'),'Оценка RAM браузером: '+(memory?memory+' ГБ':'недоступна'),'WebGPU: '+(gpu?'доступен':'не обнаружен')];
- if(adapter?.limits)details.push('Макс. размер буфера GPU: '+Math.round((adapter.limits.maxBufferSize||0)/1048576)+' МБ');
- details.push('Локальная языковая модель ещё не установлена.');
- details.push(gpu?'Устройство имеет графический API; совместимость и скорость модели нужно проверять отдельно.':'Без WebGPU запуск крупной локальной модели может быть очень медленным или невозможным.');
- out.textContent=details.join(' · ');
+ add('WebGPU',gpu?'Доступен. Это ещё не означает, что LLM уже умеет им пользоваться.':'Не обнаружен в этом браузере; нативный CPU runtime будет отдельным путём.',gpu?'good':'warn');
+ let storageText='Оценка хранилища недоступна';
+ try{if(navigator.storage?.estimate){const estimate=await navigator.storage.estimate();if(Number.isFinite(estimate.quota)&&Number.isFinite(estimate.usage)){const free=Math.max(0,estimate.quota-estimate.usage);storageText='Около '+(free/1073741824).toFixed(1)+' ГБ доступно веб-хранилищу; это не весь свободный объём телефона'}}}catch{}
+ add('Локальное хранилище',storageText,'info');
+ add('Нативный движок LLM','Пока не интегрирован в APK. Генерация ответов офлайн ещё не работает.','warn');
+ add('Следующий технический этап','Подключить Android inference runtime, затем измерить загрузку, скорость, нагрев и стабильность на этом телефоне.','info');
 }
 function renderDeviceStates(){const put=(id,text)=>{const e=$(id);if(e)e.textContent=text};put('#micState',localStorage.getItem('sb_perm_mic')==='yes'?'Разрешено':'Не проверено');put('#cameraState',localStorage.getItem('sb_perm_camera')==='yes'?'Разрешено':'Не проверено');put('#geoState',localStorage.getItem('sb_perm_geo')==='yes'?'Разрешено':'Не проверено');put('#notifyState',localStorage.getItem('sb_perm_notify')==='yes'?'Разрешено':'Не проверено');put('#vibrateState','vibrate' in navigator?'Доступно':'Не поддерживается')}
 async function testMic(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());setPerm('mic',true);notify('Микрофон разрешён')}catch(e){setPerm('mic',false);notify('Доступ к микрофону не предоставлен')}}
