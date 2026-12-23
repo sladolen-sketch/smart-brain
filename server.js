@@ -207,6 +207,25 @@ async function callProvider(providerId, provider, model, messages, system, tempe
   };
 }
 
+
+async function metaRequest(path, options = {}) {
+  const key = process.env.META_API_KEY;
+  if (!key) throw Object.assign(new Error("Добавь META_API_KEY в Render Environment."), { status: 503 });
+  return fetch("https://api.meta.ai/v1" + path, {
+    ...options,
+    headers: { "Authorization": "Bearer " + key, ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) }
+  });
+}
+function mediaSend(res, status, data, origin, contentType) {
+  const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin; headers["Vary"] = "Origin";
+    headers["Access-Control-Allow-Headers"] = "authorization, content-type";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+  }
+  headers["Content-Type"] = contentType || "application/json; charset=utf-8";
+  res.writeHead(status, headers); res.end(Buffer.isBuffer(data) ? data : JSON.stringify(data));
+}
 async function handle(req, res) {
   const origin = req.headers.origin || "";
   if (origin && !ALLOWED_ORIGINS.includes(origin)) return send(res, 403, { error: "Origin not allowed" });
@@ -233,6 +252,53 @@ async function handle(req, res) {
     if (!authOk(req)) return send(res, 401, { error: "Unauthorized" }, origin);
     return send(res, 200, { providers: configuredProviders(), defaultProvider: DEFAULT_PROVIDER }, origin);
   }
+  if (url.pathname.startsWith("/api/media/")) {
+    if (!authOk(req)) return send(res, 401, { error: "Unauthorized" }, origin);
+    if (!process.env.META_API_KEY) return send(res, 503, { error: "Добавь META_API_KEY в Render Environment для генерации изображений и видео." }, origin);
+    if (url.pathname === "/api/media/image" && req.method === "POST") {
+      let body; try { body = await readJson(req); } catch (error) { return send(res, error.status || 400, { error: error.message }, origin); }
+      const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 5000) : "";
+      const size = ["1024x1024", "1280x720", "720x1280", "1536x1024", "1024x1536"].includes(body.size) ? body.size : "1024x1024";
+      if (!prompt) return send(res, 400, { error: "Опиши изображение." }, origin);
+      try {
+        const upstream = await metaRequest("/images/generations", { method: "POST", body: JSON.stringify({ model: "muse-image-2.0", prompt, size, n: 1, output_format: "webp" }) });
+        const data = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) return send(res, upstream.status, { error: data?.error?.message || data?.message || "Image generation failed" }, origin);
+        const image = data?.data?.[0]?.b64_json;
+        if (!image) return send(res, 502, { error: "Провайдер не вернул изображение." }, origin);
+        return send(res, 200, { image, mimeType: "image/webp", model: "muse-image-2.0" }, origin);
+      } catch (error) { return send(res, error.status || 502, { error: error.message || "Image generation failed" }, origin); }
+    }
+    if (url.pathname === "/api/media/video" && req.method === "POST") {
+      let body; try { body = await readJson(req); } catch (error) { return send(res, error.status || 400, { error: error.message }, origin); }
+      const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 5000) : "";
+      const duration = Number.isInteger(body.duration) ? Math.min(30, Math.max(4, body.duration)) : 8;
+      const ratio = ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"].includes(body.ratio) ? body.ratio : "9:16";
+      if (!prompt) return send(res, 400, { error: "Опиши видео." }, origin);
+      try {
+        const upstream = await metaRequest("/videos", { method: "POST", body: JSON.stringify({ model: "muse-video-2.0", prompt, duration, ratio, resolution: "720p" }) });
+        const data = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) return send(res, upstream.status, { error: data?.error?.message || data?.message || "Video generation failed" }, origin);
+        return send(res, 202, { id: data.id || data.video_id, status: data.status || "queued", model: "muse-video-2.0" }, origin);
+      } catch (error) { return send(res, error.status || 502, { error: error.message || "Video generation failed" }, origin); }
+    }
+    const videoMatch = url.pathname.match(/^\/api\/media\/video\/([A-Za-z0-9_-]+)(\/content)?$/);
+    if (videoMatch && req.method === "GET") {
+      try {
+        const upstream = await metaRequest("/videos/" + encodeURIComponent(videoMatch[1]) + (videoMatch[2] || ""));
+        if (!upstream.ok) { const data = await upstream.json().catch(() => ({})); return send(res, upstream.status, { error: data?.error?.message || data?.message || "Video job request failed" }, origin); }
+        if (videoMatch[2]) {
+          const contentType = upstream.headers.get("content-type") || "video/mp4";
+          const buffer = Buffer.from(await upstream.arrayBuffer());
+          if (buffer.length > 100 * 1024 * 1024) return send(res, 413, { error: "Видео больше 100 МБ." }, origin);
+          return mediaSend(res, 200, buffer, origin, contentType);
+        }
+        return send(res, 200, await upstream.json().catch(() => ({})), origin);
+      } catch (error) { return send(res, error.status || 502, { error: error.message || "Video job request failed" }, origin); }
+    }
+    return send(res, 404, { error: "Media endpoint not found" }, origin);
+  }
+
   if (url.pathname !== "/api/chat" || req.method !== "POST") return send(res, 404, { error: "Not found" }, origin);
   if (!process.env.APP_ACCESS_TOKEN) return send(res, 503, { error: "APP_ACCESS_TOKEN is not configured in Render." }, origin);
   if (!authOk(req)) return send(res, 401, { error: "Unauthorized: app token does not match" }, origin);
