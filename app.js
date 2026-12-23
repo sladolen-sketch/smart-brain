@@ -31,6 +31,8 @@ async function executeAgentAction(api,a,recipient,snapshot){
  case 'wait':await new Promise(r=>setTimeout(r,Math.min(5000,Math.max(300,Number(a.ms)||900))));return {ok:true};
  default:throw Error('Неизвестный тип действия: '+a.type)
  }}
+async function refreshAgentBatteryStatus(){const api=automationApi(),el=$("#agentBatteryInfo");if(!api||!el)return;try{const r=await api.getBatteryOptimizationStatus();el.textContent=r.ignored?"Для Smart Brain отключена оптимизация батареи.":"Android может ограничивать фоновую работу Smart Brain."}catch(e){el.textContent="Не удалось проверить режим батареи: "+(e.message||String(e))}}
+async function requestAgentBatteryExemption(){const api=automationApi();if(!api)return notify("Настройка доступна в Android APK");try{await api.requestBatteryOptimizationExemption();notify("Проверь системный запрос и разреши Smart Brain работу без ограничений батареи");setTimeout(refreshAgentBatteryStatus,1200)}catch(e){notify(e.message||"Не удалось открыть настройки батареи")}}
 async function runAutonomousTask(){
  if(agentRunning)return;
  const api=automationApi(),task=$('#agentTask')?.value.trim(),recipient=$('#agentRecipient')?.value.trim()||'',minutes=Math.max(1,Math.min(720,Number($('#agentDurationMinutes')?.value)||60));
