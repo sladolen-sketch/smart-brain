@@ -230,5 +230,5 @@ const hs=$('#homeShare');if(hs)hs.onclick=()=>$('#shareApp').click();
  },{passive:true});
  if(topBtn)topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
 })();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__sbControllerReload){window.__sbControllerReload=true;location.reload()}});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});}
 })();
