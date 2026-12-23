@@ -72,3 +72,12 @@ The Creative Studio includes Meta Muse Image 2 and Muse Video 2 request flows. T
 ## Smart Brain Core model experiments
 
 See [model-lab/README.md](model-lab/README.md). The starter experiment fine-tunes an open Qwen3 base with LoRA using manually curated JSONL examples. It does not train a foundation model from scratch and does not run training on the phone. The app's Model Lab collects only examples explicitly added by the user and exports them as JSONL.
+
+
+## Smart Auto routing
+
+For new installations, the model selector starts in **Smart Auto** mode. The Render gateway routes requests by task type (general, coding, reasoning, creative) to the highest-priority provider whose API key is configured. You can still select a provider/model manually. Auto routing does not activate providers without their own keys; add provider secrets only in Render Environment.
+
+## Local model target
+
+The current phone target is a quantized 3–4B model, with Qwen3.5-4B Q4_K_M as a candidate and a smaller 2B–3B fallback if the Galaxy A52 cannot keep the larger model stable. The native Android inference runtime is not integrated yet; the current APK remains a Capacitor wrapper around the PWA. No offline language-model inference should be considered available until the native runtime and model download are implemented and tested on the phone.
