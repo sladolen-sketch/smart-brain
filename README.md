@@ -86,3 +86,10 @@ The confirmed device target is **Samsung Galaxy A52 4G (SM-A525F/DS, Snapdragon 
 ### Native Android local inference
 
 The APK workflow installs the Capacitor 7-compatible @cantoo/capacitor-llama 0.1.x bridge (llama.cpp), @capacitor/filesystem 7 and @capacitor/file-transfer 1.x. It bundles the native engine adapter into the APK only; the hosted PWA remains independent. In Device → Local Engine, the user explicitly downloads the Qwen3 0.6B Q4_0 GGUF file from the official ggml-org Hugging Face repository (about 429 MB), loads it into RAM, and can run a short local test. The chat path uses the local model when offline and falls back to it if an online request fails. The model file is stored in the app-private data directory and can be unloaded or deleted. Physical-device validation is still required: Android CI success alone does not prove runtime compatibility, speed or thermal stability on Snapdragon 720G.
+
+
+## Native Android automation bridge — first milestone
+
+The Android APK includes a native Capacitor plugin, `smart-brain-android-automation`, registering an Android AccessibilityService. On the Device page, the user can open Android Accessibility settings and enable the Smart Brain service. The bridge exposes service status, a privacy-filtered UI-node snapshot, exact-text click (only when the selector matches exactly one node), text entry into a uniquely identified editable non-password field, scrolling, global Back/Home, and launching an installed app by package name.
+
+The AccessibilityService is an Android system capability: the user must enable it in Settings; the app cannot silently grant itself that access. Android can stop or restrict background processes, and the service does not yet constitute a persistent autonomous task runner. The task planner, secure credential vault, Telegram account integration, and background execution/recovery are separate follow-on milestones. Password fields and their contents are excluded from screen snapshots. Do not treat successful UI clicks as proof that a remote action (such as sending a message) completed; verify the resulting screen state.

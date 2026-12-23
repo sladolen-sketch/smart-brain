@@ -7,6 +7,8 @@ on:
     paths:
       - "app.js"
       - "local-engine.js"
+      - "automation-bridge.js"
+      - "plugins/**"
       - "index.html"
       - "styles.css"
       - "sw.js"
@@ -41,14 +43,15 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html app.js local-engine.js styles.css manifest.webmanifest sw.js www/
+          cp index.html app.js local-engine.js automation-bridge.js styles.css manifest.webmanifest sw.js www/
           cp -R icons www/icons
 
       - name: Install and register Capacitor native plugins
         run: |
-          npm pkg set 'dependencies.@capacitor/core=^7' 'dependencies.@capacitor/cli=^7' 'dependencies.@capacitor/android=^7' 'dependencies.@capacitor/filesystem=^7' 'dependencies.@capacitor/file-transfer=^1.0.12' 'dependencies.@cantoo/capacitor-llama=^0.1.6' 'devDependencies.esbuild=^0.25'
+          npm pkg set 'dependencies.@capacitor/core=^7' 'dependencies.@capacitor/cli=^7' 'dependencies.@capacitor/android=^7' 'dependencies.@capacitor/filesystem=^7' 'dependencies.@capacitor/file-transfer=^1.0.12' 'dependencies.@cantoo/capacitor-llama=^0.1.6' 'dependencies.smart-brain-android-automation=file:./plugins/android-automation' 'devDependencies.esbuild=^0.25'
           npm install --package-lock=false
           npx esbuild local-engine.js --bundle --platform=browser --format=iife --target=es2020 --external:@wllama/wllama/* --external:node-llama-cpp --outfile=www/local-engine.bundle.js
+          npx esbuild automation-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/automation.bundle.js
           npx cap add android
           npx cap sync android
           echo "Registered native plugins:"
