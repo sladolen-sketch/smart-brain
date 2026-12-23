@@ -713,3 +713,42 @@ label{font-size:9px;letter-spacing:1px;color:#aab7d0;font-weight:800}
 .light .mobile-dock{background:rgba(250,251,255,.95);border-top-color:#e0e5f0}
 .light .settings-panel,.light .local-model-card,.light .knowledge-panel{background:#fff;border-color:#e1e6f0}
 .light .studio-grid button,.light .media-tool{background:#f8f9fe;border-color:#e1e5f0;color:#2c3953}
+
+
+/* Smart Brain 8.0 — premium workspace refresh */
+:root{--sb-glass:rgba(19,28,48,.82);--sb-line:rgba(143,164,218,.16);--sb-glow:0 18px 55px rgba(13,20,42,.28)}
+.app-shell{backdrop-filter:blur(18px)}
+.sidebar{background:linear-gradient(180deg,rgba(13,19,34,.97),rgba(9,14,26,.98));border-right:1px solid var(--sb-line)}
+.brand-orb,.core-orb,.empty-orb{filter:drop-shadow(0 0 18px rgba(108,133,255,.32))}
+.page{animation:sb-page-in .32s cubic-bezier(.2,.7,.25,1) both}
+@keyframes sb-page-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.panel,.tool-card,.device-card,.stat-card,.home-panel,.quick-card,.launch-tile,.power-tile,.agent-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.panel:hover,.tool-card:hover,.device-card:hover,.stat-card:hover,.home-panel:hover,.quick-card:hover,.launch-tile:hover,.power-tile:hover,.agent-card:hover{border-color:rgba(132,157,255,.34);box-shadow:var(--sb-glow)}
+.composer{position:relative;background:linear-gradient(145deg,rgba(22,32,54,.98),rgba(13,22,39,.98));border-color:rgba(133,157,226,.32);box-shadow:0 12px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)}
+.composer:focus-within{border-color:rgba(121,151,255,.72);box-shadow:0 0 0 3px rgba(100,125,240,.10),0 18px 45px rgba(0,0,0,.22)}
+.message{animation:sb-message-in .22s ease both}
+@keyframes sb-message-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.message.user .message-body{background:rgba(64,82,126,.19);border:1px solid rgba(126,151,211,.13);padding:11px 13px;border-radius:4px 15px 15px 15px}
+.message.assistant .message-body{padding:3px 0}
+.message-text{font-size:13px;line-height:1.78}
+.emoji-tray{display:flex;flex-wrap:wrap;gap:5px;padding:9px 4px 3px;border-top:1px solid var(--sb-line);margin-top:7px}
+.emoji-tray[hidden]{display:none}
+.emoji-tray button{width:34px;height:34px;border:1px solid transparent;border-radius:10px;background:#202c47;font-size:18px;transition:transform .15s,background .15s}
+.emoji-tray button:hover{transform:translateY(-2px);background:#34466d}
+.media-viewer{overflow:hidden}
+.media-file-picker{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #53689a;border-radius:11px;background:linear-gradient(110deg,#303e70,#1d5368);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.local-media-viewer{margin-top:14px;min-height:180px;display:grid;place-items:center;overflow:hidden;border:1px dashed rgba(139,160,214,.28);border-radius:15px;background:radial-gradient(ellipse at 50% 20%,rgba(75,101,176,.16),transparent 65%),#0a1120}
+.media-viewer-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px;text-align:center;color:#8e9dbb}
+.media-viewer-empty>span{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#202e50;color:#a8b7ff;font-size:20px}
+.media-viewer-empty b{font-size:13px;color:#dce6fa}
+.media-viewer-empty small{font-size:10px;max-width:300px;line-height:1.5}
+.local-media-preview{display:block;width:100%;max-height:65vh;object-fit:contain;background:#05080f}
+.media-grid{gap:16px}
+.media-tool{background:linear-gradient(145deg,rgba(23,33,56,.9),rgba(14,22,39,.95));border:1px solid var(--sb-line);border-radius:16px;padding:17px}
+.media-output img,.media-output video{max-width:100%;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.setting-row,.settings-panel{border-color:var(--sb-line)}
+.primary-btn,.send-btn,.secondary-btn,.tool-icon-btn,.quick-card,.launch-tile{transition:transform .16s ease,filter .16s ease,background .16s ease}
+.primary-btn:active,.send-btn:active,.secondary-btn:active,.tool-icon-btn:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8da7ff;outline-offset:3px}
+@media(max-width:700px){.main-area{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.chat-layout{min-height:calc(100dvh - 112px)}.messages{max-height:none;min-height:260px;flex:1}.composer{position:sticky;bottom:env(safe-area-inset-bottom);z-index:5}.chat-heading h1{font-size:29px}.media-tool{padding:13px}.local-media-preview{max-height:55vh}.emoji-tray button{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.page,.message,.core-orb{animation:none!important;transition:none!important}}
