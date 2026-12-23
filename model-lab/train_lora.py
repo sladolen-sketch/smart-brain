@@ -22,7 +22,7 @@ from transformers import (
     TrainingArguments,
 )
 
-BASE_MODEL = os.getenv("BASE_MODEL", "Qwen/Qwen3-0.6B")
+BASE_MODEL = os.getenv("BASE_MODEL", "Qwen/Qwen3-4B")
 TRAIN_FILE = Path(os.getenv("TRAIN_FILE", "model-lab/data/train.jsonl"))
 OUTPUT_DIR = Path(os.getenv("OUTPUT_DIR", "output/smart-brain-core"))
 MAX_LENGTH = int(os.getenv("MAX_LENGTH", "2048"))
