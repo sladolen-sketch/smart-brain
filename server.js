@@ -185,11 +185,12 @@ function chooseAutoProvider(messages) {
     task = "creative";
     priorities = ["openrouter", "gemini", "openai", "anthropic", "xai", "mistral", "deepseek", "together", "fireworks", "minimax", "zai"];
   }
+  // Smart Auto is deliberately free-only: never silently fall back to a metered provider.
   const available = new Set(configuredProviders().map(p => p.id));
-  const providerId = priorities.find(id => available.has(id)) || (available.has(DEFAULT_PROVIDER) ? DEFAULT_PROVIDER : "");
-  if (!providerId) return { providerId: DEFAULT_PROVIDER, model: "", task, reason: "Нет доступных провайдеров" };
+  const providerId = available.has("openrouter") ? "openrouter" : "";
+  if (!providerId) return { providerId: "", model: "", task, reason: "Для Smart Auto нужен настроенный OpenRouter free route; платного fallback нет." };
   const provider = PROVIDERS[providerId];
-  let model = provider.model;
+  let model = "openrouter/free";
   if (task === "reasoning" && providerId === "deepseek" && provider.models.includes("deepseek-v4-pro")) model = "deepseek-v4-pro";
   return { providerId, model, task, reason: "Автовыбор по типу задачи; используются только настроенные провайдеры" };
 }
