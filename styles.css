@@ -334,7 +334,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
   .stat-card,.panel,.quick-card,.launch-tile,.power-tile,.agent-card {
     box-shadow:0 5px 16px #0003!important;
   }
-  .page { contain:layout style; }
   .pointer-aura { display:none!important; }
 }
 @media(prefers-reduced-motion:reduce) {
