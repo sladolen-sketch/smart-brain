@@ -311,3 +311,32 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 @media(prefers-reduced-motion:reduce){
  body:after,.ambient,.hero-visual,.core-orb,.orb-ring,.orb-spark{animation:none!important}
 }
+
+
+/* SMART BRAIN 6.4 — Android low-motion / low-GPU mode */
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+  html { scroll-behavior:auto; }
+  body:after,.ambient,.hero-premium:before,.hero-visual,.hero-copy>*,.core-orb,
+  .orb-ring,.orb-spark,.voice-halo,.voice-orb-core,.voice-orb-particle,
+  .page.active,.mobile-dock button.active,.sb-card-motion,.messages>* {
+    animation:none!important;
+  }
+  .sb-card-motion,.sb-card-motion.sb-card-in,
+  .motion-reveal,.motion-reveal.is-visible {
+    opacity:1!important;transform:none!important;filter:none!important;
+    transition:none!important;will-change:auto!important;
+  }
+  .ambient,.hero-glow,.halo-one { filter:none!important; }
+  .panel,.quick-card,.tool-card,.stat-card,.launch-tile,.power-tile,
+  .sidebar,.topbar,.mobile-dock,.voice-transcript,.back-to-top {
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  .stat-card,.panel,.quick-card,.launch-tile,.power-tile,.agent-card {
+    box-shadow:0 5px 16px #0003!important;
+  }
+  .page { contain:layout style; }
+  .pointer-aura { display:none!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
+}
