@@ -19,5 +19,6 @@ public class SmartBrainAccessibilityService extends AccessibilityService {
  public static String safe(CharSequence v){return v==null?"":v.toString();}
  public boolean click(AccessibilityNodeInfo n){return n!=null&&n.isEnabled()&&n.performAction(AccessibilityNodeInfo.ACTION_CLICK);}
  public boolean setText(AccessibilityNodeInfo n,String value){if(n==null||!n.isEnabled()||!n.isEditable()||n.isPassword())return false;Bundle b=new Bundle();b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,value);return n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,b);}
+ public boolean setSecret(AccessibilityNodeInfo n,String value){if(n==null||!n.isEnabled()||!n.isEditable()||!n.isPassword())return false;Bundle b=new Bundle();b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,value);return n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,b);}
  public boolean scroll(AccessibilityNodeInfo n,boolean forward){return n!=null&&n.isEnabled()&&n.performAction(forward?AccessibilityNodeInfo.ACTION_SCROLL_FORWARD:AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);}
 }

@@ -6,6 +6,42 @@ function load(){try{const x=JSON.parse(localStorage.getItem(KEY));const data=x&&
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{notify('Не удалось сохранить данные в браузере')}}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function stamp(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
 function notify(s){const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600)}
+
+let agentStopRequested=false,agentRunning=false;
+function automationApi(){return window.SmartBrainAutomation||window.Capacitor?.Plugins?.SmartBrainAutomation||null}
+function parseAgentJSON(raw){const s=String(raw||'').replace(/^\uFEFF/,'').trim();const f=s.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);const c=f?f[1]:s;try{return JSON.parse(c)}catch{}const a=c.indexOf('{'),b=c.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(c.slice(a,b+1));throw Error('Модель вернула некорректный план действий.')}
+async function requestAgentStep(task,recipient,history){
+ const endpoint=(state.settings.apiEndpoint||'').replace(/\/+$/,''),token=(state.settings.appToken||'').trim();if(!endpoint||!token)throw Error('Подключи API в разделе «Подключения».');
+ const system=`Ты — планировщик действий Smart Brain на Android. Возвращай строго один JSON-объект без Markdown: {"done":boolean,"summary":"краткий статус","action":{"type":"launch|inspect|tap|type|fill_secret|scroll|back|home|wait","packageName":"","text":"","viewId":"","description":"","value":"","secretKey":"","forward":true,"finalSend":false,"ms":900}}. Ровно одно действие на ответ. Используй только точные видимые селекторы из последнего снимка экрана, никогда не выдумывай их. После каждого действия придёт новый снимок. При неоднозначности остановись с done:true и объяснением. Пароли не читай: для поля пароля используй fill_secret и ключ хранилища; секрет не включай в ответ. Для Telegram перед отправкой открой чат, убедись, что точное имя получателя видно в текущем снимке, введи текст, а действие отправки пометь finalSend:true. Не отправляй, если получатель не виден. Не выполняй платежи, покупки, удаление аккаунтов или изменение настроек безопасности.`;
+ const r=await fetch(endpoint+'/api/chat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({messages:[{role:'system',content:system},{role:'user',content:'Поручение: '+task+'\nТочный получатель: '+(recipient||'не указан')+'\nКонтекст и история экрана:\n'+history.slice(-12).join('\n\n')}],temperature:0.1,provider:state.settings.aiProvider||'auto',model:state.settings.aiModel||undefined})});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Ошибка планировщика HTTP '+r.status);return parseAgentJSON(cleanModelOutput(d.answer||''));
+}
+function logAgent(line){const box=$('#agentLog');if(box){box.textContent=(box.textContent==='Журнал действий появится здесь.'?'':box.textContent+'\n')+new Date().toLocaleTimeString('ru-RU')+' · '+line;box.scrollTop=box.scrollHeight}}
+async function executeAgentAction(api,a,recipient,snapshot){
+ const selector={};if(a.text)selector.text=a.text;if(a.viewId)selector.viewId=a.viewId;if(a.description)selector.description=a.description;
+ switch(a.type){
+ case 'launch':if(!a.packageName)throw Error('Не указан пакет приложения');return api.launchApp({packageName:a.packageName});
+ case 'inspect':return api.getScreen();
+ case 'tap':{const target=(a.text||a.viewId||a.description||'').toLowerCase(),sendLike=/(send|отправ|paper.?plane|message_send)/i.test(target);if(sendLike){if(!a.finalSend)throw Error('Отправка заблокирована: нет финальной проверки.');if(!recipient)throw Error('Отправка заблокирована: не указан точный получатель.');if(!(snapshot||[]).some(n=>(n.text||'').trim()===recipient||(n.description||'').trim()===recipient))throw Error('Отправка заблокирована: точное имя получателя не видно на экране.')}if(!Object.keys(selector).length)throw Error('Нет точного селектора');return api.tap(selector)}
+ case 'type':if(typeof a.value!=='string')throw Error('Не задан текст');return api.setText({...selector,value:a.value});
+ case 'fill_secret':if(!a.secretKey)throw Error('Не указан ключ секрета');return api.fillSecret({...selector,key:a.secretKey});
+ case 'scroll':return api.scroll({...selector,forward:a.forward!==false});
+ case 'back':return api.globalAction({action:'back'});
+ case 'home':return api.globalAction({action:'home'});
+ case 'wait':await new Promise(r=>setTimeout(r,Math.min(5000,Math.max(300,Number(a.ms)||900))));return {ok:true};
+ default:throw Error('Неизвестный тип действия: '+a.type)
+ }}
+async function runAutonomousTask(){
+ if(agentRunning)return;const api=automationApi(),task=$('#agentTask')?.value.trim(),recipient=$('#agentRecipient')?.value.trim()||'';if(!task)return notify('Сначала опиши поручение');if(!api)return notify('Управление приложениями доступно в Android APK');
+ agentRunning=true;agentStopRequested=false;const status=$('#agentStatus'),run=$('#agentRun'),stop=$('#agentStop'),log=$('#agentLog');run.disabled=true;stop.disabled=false;log.textContent='';status.textContent='Проверяю Android-службу…';
+ try{const service=await api.getStatus();if(!service.connected)throw Error('Включи службу Smart Brain в системных настройках Android.');const history=[];let snapshot=(await api.getScreen()).nodes||[];history.push('Начальный экран: '+JSON.stringify(snapshot));status.textContent='Агент выполняет задачу…';
+  for(let step=1;step<=24;step++){if(agentStopRequested)throw Error('Остановлено пользователем.');const plan=await requestAgentStep(task,recipient,history);logAgent('План: '+(plan.summary||plan.action?.type||'обработка'));if(plan.done){status.textContent=plan.summary||'Задача завершена.';logAgent('Задача завершена.');return}if(!plan.action||typeof plan.action.type!=='string')throw Error('Планировщик не вернул действие.');const result=await executeAgentAction(api,plan.action,recipient,snapshot);logAgent('Действие: '+plan.action.type+(result?.message?' — '+result.message:''));await new Promise(r=>setTimeout(r,700));snapshot=(await api.getScreen()).nodes||[];history.push('После шага '+step+' ('+plan.action.type+'): '+JSON.stringify(snapshot));if(!snapshot.length)throw Error('Не удалось проверить результат: Android не вернул структуру экрана.');status.textContent='Шаг '+step+'/24 · '+(plan.summary||plan.action.type)}
+  throw Error('Достигнут лимит 24 шагов. Агент остановился, чтобы не зациклиться.');
+ }catch(e){status.textContent='Остановлено: '+(e.message||String(e));logAgent('Остановка: '+(e.message||String(e)));notify('Агент остановлен: '+(e.message||String(e)))}finally{agentRunning=false;run.disabled=false;stop.disabled=true}
+}
+async function saveVaultSecret(){const api=automationApi(),key=$('#vaultKey')?.value.trim(),value=$('#vaultValue')?.value;if(!api)return notify('Хранилище доступно только в Android APK');if(!key||!value)return notify('Укажи название и значение секрета');try{await api.storeSecret({key,value});$('#vaultValue').value='';$('#vaultStatus').textContent='Секрет зашифрован и сохранён в Android Keystore.';notify('Секрет сохранён локально')}catch(e){notify(e.message||'Не удалось сохранить секрет')}}
+async function deleteVaultSecret(){const api=automationApi(),key=$('#vaultKey')?.value.trim();if(!api||!key)return notify('Укажи ключ секрета');try{await api.deleteSecret({key});$('#vaultStatus').textContent='Секрет удалён.';notify('Секрет удалён')}catch(e){notify(e.message||'Не удалось удалить секрет')}}
+
 async function initAutomationBridge(){
  const status=$('#automationStatus'),screen=$('#automationScreen');
  const bridge=()=>window.SmartBrainAutomation||window.Capacitor?.Plugins?.SmartBrainAutomation||null;
@@ -21,6 +57,7 @@ async function initAutomationBridge(){
  const tap=$('#automationTap');if(tap)tap.onclick=async()=>{const api=bridge(),text=$('#automationTarget')?.value?.trim();if(!api||!text)return notify('Укажи точный текст элемента');try{const r=await api.tap({text});notify(r.message||'Нажатие выполнено');await refresh()}catch(e){notify(e.message||'Нажатие не выполнено')}};
  const launch=$('#automationLaunch');if(launch)launch.onclick=async()=>{const api=bridge(),packageName=$('#automationPackage')?.value?.trim();if(!api||!packageName)return notify('Укажи пакет приложения');try{const r=await api.launchApp({packageName});notify(r.message||'Приложение запущено')}catch(e){notify(e.message||'Не удалось открыть приложение')}};
  await refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ const agentRun=$('#agentRun');if(agentRun)agentRun.onclick=runAutonomousTask;const agentStop=$('#agentStop');if(agentStop)agentStop.onclick=()=>{agentStopRequested=true;agentStop.disabled=true;show('Останавливаю после текущего действия…')};const vaultSave=$('#vaultSave');if(vaultSave)vaultSave.onclick=saveVaultSecret;const vaultDelete=$('#vaultDelete');if(vaultDelete)vaultDelete.onclick=deleteVaultSecret;
 }
 
 function active(){return state.chats.find(c=>c.id===state.activeId)||null}
