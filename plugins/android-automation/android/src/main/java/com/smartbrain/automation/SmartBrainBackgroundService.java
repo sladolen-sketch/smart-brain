@@ -1,4 +1,5 @@
 package com.smartbrain.automation;
+// Cancellation is checked after planner responses and immediately before each UI action.
 import android.app.Notification;import android.app.NotificationChannel;import android.app.NotificationManager;import android.app.Service;import android.content.Intent;import android.content.pm.PackageManager;import android.content.pm.ResolveInfo;import android.os.Build;import android.os.IBinder;import android.app.KeyguardManager;import android.os.SystemClock;import android.os.PowerManager;import android.util.Log;import android.view.accessibility.AccessibilityNodeInfo;
 import org.json.JSONArray;import org.json.JSONObject;import java.io.BufferedReader;import java.io.InputStream;import java.io.InputStreamReader;import java.io.OutputStream;import java.net.HttpURLConnection;import java.net.URL;import java.nio.charset.StandardCharsets;import java.util.List;import java.util.concurrent.ExecutorService;import java.util.concurrent.Executors;
 public class SmartBrainBackgroundService extends Service {
