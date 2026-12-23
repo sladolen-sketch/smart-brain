@@ -282,10 +282,21 @@ async function callProvider(providerId, provider, model, messages, system, tempe
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(provider.name + " API: " + (data?.error?.message || data?.message || "request failed"));
-  return {
-    answer: data?.choices?.[0]?.message?.content?.trim() || "",
-    model: data?.model || model
-  };
+  const choice = data?.choices?.[0];
+  const rawContent = choice?.message?.content;
+  const answer = typeof rawContent === "string"
+    ? rawContent.trim()
+    : Array.isArray(rawContent)
+      ? rawContent.map(part => typeof part === "string" ? part : (typeof part?.text === "string" ? part.text : "")).join("").trim()
+      : "";
+  if (!answer) {
+    const diagnostic = " (model=" + String(data?.model || model).slice(0, 100)
+      + ", choices=" + (Array.isArray(data?.choices) ? data.choices.length : 0)
+      + ", finish_reason=" + String(choice?.finish_reason || "none").slice(0, 40)
+      + ", content_type=" + (Array.isArray(rawContent) ? "array" : rawContent === null ? "null" : typeof rawContent) + ")";
+    throw new Error(provider.name + " returned an empty response" + diagnostic + ".");
+  }
+  return { answer, model: data?.model || model };
 }
 
 
@@ -406,8 +417,19 @@ async function handle(req, res) {
   const timeout = setTimeout(() => controller.abort(), 65000);
   try {
     const temperature = Number.isFinite(body.temperature) ? Math.min(1.5, Math.max(0, body.temperature)) : 0.7;
-    const result = await callProvider(providerId, provider, model, normalized.messages, normalized.system, temperature, controller.signal);
-    if (!result.answer) return send(res, 502, { error: provider.name + " returned an empty response." }, origin);
+    let result;
+    const attempts = providerId === "openrouter" ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      try {
+        result = await callProvider(providerId, provider, model, normalized.messages, normalized.system, temperature, controller.signal);
+        break;
+      } catch (error) {
+        const isEmpty = /returned an empty response/i.test(String(error?.message || ""));
+        if (!isEmpty || attempt + 1 >= attempts) throw error;
+        await new Promise(resolve => setTimeout(resolve, 900));
+      }
+    }
+    if (!result?.answer) throw new Error(provider.name + " returned an empty response.");
     return send(res, 200, { answer: result.answer, provider: providerId, providerName: provider.name, model: result.model, requestedProvider, routing: routing ? { task: routing.task, reason: routing.reason } : null }, origin);
   } catch (error) {
     const primaryMessage = error?.name === "AbortError" ? "Model request timed out" : String(error?.message || "Provider request failed").slice(0, 400);
