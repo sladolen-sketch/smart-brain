@@ -288,3 +288,11 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 @media(prefers-reduced-motion:reduce){
  .sb-card-motion,.sb-card-motion.sb-card-in{opacity:1;transform:none;transition:none}
 }
+
+/* SMART BRAIN 5.7 — focus timer */
+.focus-tool-card{position:relative;overflow:hidden}
+.focus-clock{margin:18px 0 8px;font-size:clamp(42px,7vw,62px);font-weight:750;letter-spacing:.04em;line-height:1.1;font-variant-numeric:tabular-nums;color:#e9e7ff;text-shadow:0 0 24px #8d78ff66}
+.focus-status{font-size:9px;letter-spacing:.2em;color:#8de9f6;margin-bottom:16px}
+.focus-controls{display:flex;gap:10px;flex-wrap:wrap}
+.focus-controls button{min-width:112px}
+@media(prefers-reduced-motion:reduce){.focus-tool-card *{transition:none!important}}
