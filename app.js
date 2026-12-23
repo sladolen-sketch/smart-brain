@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='smartbrain_v2';
-const defaults={chats:[],activeId:null,memory:[],tasks:[],settings:{theme:'dark',name:'Smart Brain',apiEndpoint:'https://smart-brain-api-sladolen.onrender.com',appToken:'',responseStyle:'friendly',temperature:.7,autoSpeak:false}};
+const defaults={chats:[],activeId:null,memory:[],tasks:[],settings:{theme:'dark',name:'Smart Brain',apiEndpoint:'https://smart-brain-api-sladolen-sjcr.onrender.com',appToken:'',responseStyle:'friendly',temperature:.7,autoSpeak:false}};
 let state=load(),toastTimer,cameraStream=null,voiceRecognition=null,voiceModeActive=false,lastVoiceAnswer='',aiVerified=false;
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&typeof x==='object'?{...defaults,...x,settings:{...defaults.settings,...x.settings}}:structuredClone(defaults)}catch{return structuredClone(defaults)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{notify('Не удалось сохранить данные в браузере')}}
