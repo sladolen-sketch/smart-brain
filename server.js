@@ -410,9 +410,43 @@ async function handle(req, res) {
     if (!result.answer) return send(res, 502, { error: provider.name + " returned an empty response." }, origin);
     return send(res, 200, { answer: result.answer, provider: providerId, providerName: provider.name, model: result.model, requestedProvider, routing: routing ? { task: routing.task, reason: routing.reason } : null }, origin);
   } catch (error) {
+    const primaryMessage = error?.name === "AbortError" ? "Model request timed out" : String(error?.message || "Provider request failed").slice(0, 400);
+
+    // Free-only resilience: if the selected provider fails (for example Gemini quota 429),
+    // retry through OpenRouter's free-model router. Never add paid models to this fallback.
+    if (providerId !== "openrouter" && process.env.OPENROUTER_API_KEY) {
+      const fallbackController = new AbortController();
+      const fallbackTimeout = setTimeout(() => fallbackController.abort(), 55000);
+      try {
+        const fallback = await callProvider(
+          "openrouter",
+          PROVIDERS.openrouter,
+          "openrouter/free",
+          normalized.messages,
+          normalized.system,
+          Number.isFinite(body.temperature) ? Math.min(1.5, Math.max(0, body.temperature)) : 0.7,
+          fallbackController.signal
+        );
+        if (fallback.answer) {
+          return send(res, 200, {
+            answer: fallback.answer,
+            provider: "openrouter",
+            providerName: "OpenRouter · бесплатный резерв",
+            model: fallback.model,
+            requestedProvider,
+            fallback: { from: providerId, reason: primaryMessage },
+            routing: { task: "fallback", reason: "Основной провайдер недоступен; использован только бесплатный маршрут OpenRouter." }
+          }, origin);
+        }
+      } catch (fallbackError) {
+        const fallbackMessage = fallbackError?.name === "AbortError" ? "OpenRouter free route timed out" : String(fallbackError?.message || "OpenRouter free route failed").slice(0, 300);
+        return send(res, 503, { error: primaryMessage + "; бесплатный резерв тоже недоступен: " + fallbackMessage, fallbackAttempted: true }, origin);
+      } finally {
+        clearTimeout(fallbackTimeout);
+      }
+    }
     const timedOut = error?.name === "AbortError";
-    const message = timedOut ? "Model request timed out" : String(error?.message || "Provider request failed").slice(0, 600);
-    return send(res, timedOut ? 504 : 502, { error: message }, origin);
+    return send(res, timedOut ? 504 : 502, { error: primaryMessage, fallbackAttempted: providerId !== "openrouter" }, origin);
   } finally {
     clearTimeout(timeout);
   }
