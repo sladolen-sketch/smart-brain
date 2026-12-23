@@ -51,11 +51,23 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Configure Maven Central mirror
+        run: |
+          cat > gradle-init.gradle <<'EOF'
+          allprojects {
+            repositories {
+              maven {
+                url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+              }
+            }
+          }
+          EOF
+
       - name: Build installable debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --init-script ../gradle-init.gradle --no-daemon --max-workers=2 assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
