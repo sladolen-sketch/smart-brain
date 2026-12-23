@@ -296,3 +296,18 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .focus-controls{display:flex;gap:10px;flex-wrap:wrap}
 .focus-controls button{min-width:112px}
 @media(prefers-reduced-motion:reduce){.focus-tool-card *{transition:none!important}}
+
+
+/* SMART BRAIN 6.0 — Android performance safeguards */
+@media(max-width:760px){
+ body:after{animation:none!important;opacity:.08}
+ .ambient{filter:none!important;opacity:.45}
+ .hero-visual{animation:none!important}
+ .core-orb{animation:coreFloat 7s ease-in-out infinite!important}
+ .pointer-aura{display:none!important}
+ .message-tools,.panel,.quick-card,.tool-card{backdrop-filter:none}
+ .sb-card-motion{filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body:after,.ambient,.hero-visual,.core-orb,.orb-ring,.orb-spark{animation:none!important}
+}
