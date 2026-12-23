@@ -34,7 +34,7 @@ async function executeAgentAction(api,a,recipient,snapshot){
 async function runAutonomousTask(){
  if(agentRunning)return;
  const api=automationApi(),task=$('#agentTask')?.value.trim(),recipient=$('#agentRecipient')?.value.trim()||'',minutes=Math.max(1,Math.min(720,Number($('#agentDurationMinutes')?.value)||60));
- const endpoint=(state.settings.apiEndpoint||'').replace(/\\/+$/,''),token=(state.settings.appToken||'').trim();
+ const endpoint=(state.settings.apiEndpoint||'').replace(/\/+$/,''),token=(state.settings.appToken||'').trim();
  if(!task)return notify('Сначала опиши поручение');if(!api)return notify('Автономный исполнитель доступен в Android APK');if(!endpoint||!token)return notify('Подключи API и токен в разделе «Подключения».');
  agentRunning=true;agentStopRequested=false;const status=$('#agentStatus'),run=$('#agentRun'),stop=$('#agentStop');run.disabled=true;stop.disabled=false;status.textContent='Передаю задачу нативному исполнителю Android…';
  try{
