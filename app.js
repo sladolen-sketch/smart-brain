@@ -34,6 +34,7 @@ async function executeAgentAction(api,a,recipient,snapshot){
  }}
 async function refreshAgentBatteryStatus(){const api=automationApi(),el=$("#agentBatteryInfo");if(!api||!el)return;try{const r=await api.getBatteryOptimizationStatus();el.textContent=r.ignored?"Для Smart Brain отключена оптимизация батареи.":"Android может ограничивать фоновую работу Smart Brain."}catch(e){el.textContent="Не удалось проверить режим батареи: "+(e.message||String(e))}}
 async function requestAgentBatteryExemption(){const api=automationApi();if(!api)return notify("Настройка доступна в Android APK");try{await api.requestBatteryOptimizationExemption();notify("Проверь системный запрос и разреши Smart Brain работу без ограничений батареи");setTimeout(refreshAgentBatteryStatus,1200)}catch(e){notify(e.message||"Не удалось открыть настройки батареи")}}
+async function watchBackgroundAgent(api){const status=$('#agentStatus'),run=$('#agentRun'),stop=$('#agentStop');let lastStep=-1;run.disabled=true;stop.disabled=false;try{while(!agentStopRequested){await new Promise(r=>setTimeout(r,2500));const current=await api.getAgentStatus();status.textContent=current.status||'Фоновый исполнитель работает';if(Number.isFinite(current.step)&&current.step!==lastStep){lastStep=current.step;if(lastStep>0)logAgent('Нативный исполнитель · шаг '+lastStep)}if(!current.running){status.textContent=current.status||'Фоновая задача завершена.';break}}}catch(e){status.textContent='Не удалось обновить статус агента: '+(e.message||String(e));logAgent('Ошибка получения статуса: '+(e.message||String(e)))}finally{agentRunning=false;run.disabled=false;stop.disabled=true}}
 async function runAutonomousTask(){
  if(agentRunning)return;
  const api=automationApi(),task=$('#agentTask')?.value.trim(),recipient=$('#agentRecipient')?.value.trim()||'',minutes=Math.max(1,Math.min(720,Number($('#agentDurationMinutes')?.value)||60));
@@ -45,11 +46,7 @@ async function runAutonomousTask(){
   const provider=(state.settings.aiProvider==='groq'?'auto':(state.settings.aiProvider||'auto'));
   await api.startBackgroundSession({durationMinutes:minutes,task,recipient,endpoint,token,provider,model:state.settings.aiModel||''});
   status.textContent='Независимый Android-исполнитель запущен. Smart Brain можно свернуть.';logAgent('Задача передана нативной службе. WebView больше не выполняет цикл действий.');
-  while(!agentStopRequested){
-   await new Promise(r=>setTimeout(r,2500));
-   const current=await api.getAgentStatus();status.textContent=current.status||'Фоновый исполнитель работает';if(current.step)logAgent('Нативный исполнитель · шаг '+current.step);
-   if(!current.running){status.textContent=current.status||'Фоновая задача завершена.';break;}
-  }
+  await watchBackgroundAgent(api);
  }catch(e){status.textContent='Не удалось запустить: '+(e.message||String(e));logAgent('Ошибка запуска: '+(e.message||String(e)));notify(e.message||'Ошибка запуска фонового исполнителя')}
  finally{agentRunning=false;run.disabled=false;stop.disabled=true}
 }
@@ -71,7 +68,7 @@ async function initAutomationBridge(){
  const tap=$('#automationTap');if(tap)tap.onclick=async()=>{const api=bridge(),text=$('#automationTarget')?.value?.trim();if(!api||!text)return notify('Укажи точный текст элемента');try{const r=await api.tap({text});notify(r.message||'Нажатие выполнено');await refresh()}catch(e){notify(e.message||'Нажатие не выполнено')}};
  const launch=$('#automationLaunch');if(launch)launch.onclick=async()=>{const api=bridge(),packageName=$('#automationPackage')?.value?.trim();if(!api||!packageName)return notify('Укажи пакет приложения');try{const r=await api.launchApp({packageName});notify(r.message||'Приложение запущено')}catch(e){notify(e.message||'Не удалось открыть приложение')}};
  await refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
- const agentRun=$('#agentRun');if(agentRun)agentRun.onclick=runAutonomousTask;const statusApi=bridge();if(statusApi)statusApi.getAgentStatus().then(x=>{if(x.running){const st=$('#agentStatus');if(st)st.textContent=x.status||'Нативный агент продолжает работу';}}).catch(()=>{});const agentStop=$('#agentStop');if(agentStop)agentStop.onclick=async()=>{agentStopRequested=true;agentStop.disabled=true;try{await bridge()?.stopBackgroundSession()}catch{}show('Останавливаю после текущего действия…')};const vaultSave=$('#vaultSave');if(vaultSave)vaultSave.onclick=saveVaultSecret;const vaultDelete=$('#vaultDelete');if(vaultDelete)vaultDelete.onclick=deleteVaultSecret;
+ const agentRun=$('#agentRun');if(agentRun)agentRun.onclick=runAutonomousTask;const statusApi=bridge();if(statusApi)statusApi.getAgentStatus().then(x=>{if(x.running){const st=$('#agentStatus');if(st)st.textContent=x.status||'Нативный агент продолжает работу';agentRunning=true;agentStopRequested=false;logAgent('Обнаружена незавершённая фоновая задача; подключаюсь к её статусу.');watchBackgroundAgent(statusApi)}}).catch(()=>{});const agentStop=$('#agentStop');if(agentStop)agentStop.onclick=async()=>{agentStopRequested=true;agentStop.disabled=true;try{await bridge()?.stopBackgroundSession()}catch{}show('Останавливаю после текущего действия…')};const vaultSave=$('#vaultSave');if(vaultSave)vaultSave.onclick=saveVaultSecret;const vaultDelete=$('#vaultDelete');if(vaultDelete)vaultDelete.onclick=deleteVaultSecret;
 }
 
 function active(){return state.chats.find(c=>c.id===state.activeId)||null}
