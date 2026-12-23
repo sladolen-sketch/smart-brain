@@ -50,13 +50,6 @@ const PROVIDERS = {
     models: [process.env.MISTRAL_MODEL || "mistral-large-latest", "mistral-small-latest"],
     url: "https://api.mistral.ai/v1/chat/completions"
   },
-  groq: {
-    name: "Groq",
-    key: "GROQ_API_KEY",
-    model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-    models: [process.env.GROQ_MODEL || "llama-3.3-70b-versatile"],
-    url: "https://api.groq.com/openai/v1/chat/completions"
-  },
   xai: {
     name: "xAI Grok",
     key: "XAI_API_KEY",
@@ -67,8 +60,8 @@ const PROVIDERS = {
   openrouter: {
     name: "OpenRouter",
     key: "OPENROUTER_API_KEY",
-    model: process.env.OPENROUTER_MODEL || "openrouter/auto",
-    models: [process.env.OPENROUTER_MODEL || "openrouter/auto"],
+    model: process.env.OPENROUTER_MODEL || "openrouter/free",
+    models: [process.env.OPENROUTER_MODEL || "openrouter/free"],
     url: "https://openrouter.ai/api/v1/chat/completions"
   },
   together: {
@@ -181,16 +174,16 @@ function chooseAutoProvider(messages) {
   const prompt = [...messages].reverse().find(m => m.role === "user")?.content || "";
   const text = prompt.toLowerCase();
   let task = "general";
-  let priorities = ["gemini", "anthropic", "openai", "deepseek", "mistral", "groq", "xai", "openrouter", "together", "fireworks", "cerebras", "huggingface", "nebius", "zai", "siliconflow", "cohere", "minimax"];
+  let priorities = ["openrouter", "gemini", "anthropic", "openai", "deepseek", "mistral", "xai", "together", "fireworks", "cerebras", "huggingface", "nebius", "zai", "siliconflow", "cohere", "minimax"];
   if (/(код|программ|javascript|python|typescript|sql|debug|отлад|алгоритм|функци[яи]|скрипт|разработ)/i.test(text)) {
     task = "coding";
-    priorities = ["deepseek", "anthropic", "openai", "gemini", "cerebras", "together", "fireworks", "groq", "mistral", "openrouter", "xai", "nebius", "zai"];
+    priorities = ["openrouter", "deepseek", "anthropic", "openai", "gemini", "cerebras", "together", "fireworks", "mistral", "xai", "nebius", "zai"];
   } else if (/(докажи|доказательств|логик|математ|уравнен|рассужд|сравни варианты|сложн(ая|ую) задач|проанализируй)/i.test(text)) {
     task = "reasoning";
-    priorities = ["deepseek", "gemini", "anthropic", "openai", "cerebras", "mistral", "groq", "openrouter", "together", "fireworks", "xai", "zai"];
+    priorities = ["openrouter", "deepseek", "gemini", "anthropic", "openai", "cerebras", "mistral", "together", "fireworks", "xai", "zai"];
   } else if (/(придумай|истори[яю]|сценари|стих|рекламн|креатив|слоган|дизайн|иде[яи])/i.test(text)) {
     task = "creative";
-    priorities = ["gemini", "openai", "anthropic", "xai", "mistral", "deepseek", "groq", "openrouter", "together", "fireworks", "minimax", "zai"];
+    priorities = ["openrouter", "gemini", "openai", "anthropic", "xai", "mistral", "deepseek", "together", "fireworks", "minimax", "zai"];
   }
   const available = new Set(configuredProviders().map(p => p.id));
   const providerId = priorities.find(id => available.has(id)) || (available.has(DEFAULT_PROVIDER) ? DEFAULT_PROVIDER : "");
