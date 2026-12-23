@@ -32,6 +32,10 @@ If the Blueprint has already been created and a secret must be changed later, ed
 - The API gateway validates the app token, restricts CORS to the GitHub Pages origin, limits request size and message count, and applies an upstream timeout.
 - In the Android APK, the app token is migrated into AES-GCM encrypted Android Keystore-backed storage; the plaintext is removed from the app's persistent WebView storage after successful migration. The PWA/browser fallback still stores the token in browser local storage, so keep it on a trusted personal device.
 
+## Cloud execution boundary
+
+A durable cloud-side agent queue is not enabled yet. The current Render API is a free web service and can spin down while idle; it is not a persistent worker. A free Render Key Value instance loses all queued data on restart, and a free Render Postgres database expires after 30 days, so neither is suitable as the long-term source of truth for unattended tasks. Render Workflows provides managed durable orchestration, but its task compute and temporary run-data retention are billed per use. Do not provision or invoke billable cloud workflows without explicit cost approval. Until then, the cloud API can answer requests when available, but Android app interaction still requires the phone to be powered on, unlocked where needed, connected, and permitted by Android.
+
 ## Hosting notes
 
 The Render Blueprint uses the free web-service plan in Frankfurt. Free services can spin down after inactivity and take time to wake up. This affects first-response latency; it does not affect local chats, memory, or tasks.
