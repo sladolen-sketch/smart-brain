@@ -55,7 +55,7 @@ The Render API gateway supports these providers. Add only the provider keys you 
 - `DEEPSEEK_API_KEY` — DeepSeek
 - `MISTRAL_API_KEY` — Mistral
 - `XAI_API_KEY` — xAI Grok
-- `OPENROUTER_API_KEY` — OpenRouter; Smart Auto prefers the free `openrouter/free` route by default
+- `OPENROUTER_API_KEY` — OpenRouter; Smart Auto uses only the free `openrouter/free` route and fails closed if it is unavailable; it never falls back to a metered provider
 
 Optional model overrides: `GEMINI_MODEL`, `OPENAI_MODEL`, `ANTHROPIC_MODEL`, `DEEPSEEK_MODEL`, `MISTRAL_MODEL`, `XAI_MODEL`, `OPENROUTER_MODEL`. The app discovers configured providers from the authenticated `GET /api/models` endpoint. Provider API keys must never be placed in frontend code or sent in chat.
 
