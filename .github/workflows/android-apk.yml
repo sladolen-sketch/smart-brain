@@ -2,6 +2,10 @@ name: Build Smart Brain Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/android-automation/**"
 
 permissions:
   contents: write
@@ -45,11 +49,24 @@ jobs:
       - name: Configure Maven Central mirror
         run: |
           cat > gradle-init.gradle <<'EOF'
+          def mirror = "https://maven-central.storage-download.googleapis.com/maven2"
+          gradle.settingsEvaluated { settings ->
+            settings.pluginManagement.repositories {
+              maven { url = uri(mirror) }
+              google()
+              gradlePluginPortal()
+            }
+          }
           allprojects {
+            buildscript.repositories {
+              clear()
+              maven { url = uri(mirror) }
+              google()
+            }
             repositories {
-              maven {
-                url = uri("https://maven-central.storage-download.googleapis.com/maven2")
-              }
+              clear()
+              maven { url = uri(mirror) }
+              google()
             }
           }
           EOF
