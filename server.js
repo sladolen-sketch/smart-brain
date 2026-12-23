@@ -415,7 +415,7 @@ async function handle(req, res) {
 
   const requestId = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const requestStartedAt = Date.now();
-  const modelTimeoutMs = Math.max(30000, Math.min(90000, Number(process.env.MODEL_REQUEST_TIMEOUT_MS) || 80000));
+  const modelTimeoutMs = Math.max(30000, Math.min(45000, Number(process.env.MODEL_REQUEST_TIMEOUT_MS) || 45000));
   console.log(JSON.stringify({ event: "model_request_started", requestId, provider: providerId, model, requestedProvider }));
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), modelTimeoutMs);
@@ -445,7 +445,7 @@ async function handle(req, res) {
     // retry through OpenRouter's free-model router. Never add paid models to this fallback.
     if (providerId !== "openrouter" && process.env.OPENROUTER_API_KEY) {
       const fallbackController = new AbortController();
-      const fallbackTimeout = setTimeout(() => fallbackController.abort(), 55000);
+      const fallbackTimeout = setTimeout(() => fallbackController.abort(), 40000);
       try {
         const fallback = await callProvider(
           "openrouter",
@@ -464,13 +464,13 @@ async function handle(req, res) {
             providerName: "OpenRouter · бесплатный резерв",
             model: fallback.model,
             requestedProvider,
-            fallback: { from: providerId, reason: primaryMessage },
+            fallback: { from: providerId, reason: primaryMessage },\n            requestId,\n            durationMs: Date.now() - requestStartedAt,
             routing: { task: "fallback", reason: "Основной провайдер недоступен; использован только бесплатный маршрут OpenRouter." }
           }, origin);
         }
       } catch (fallbackError) {
         const fallbackMessage = fallbackError?.name === "AbortError" ? "OpenRouter free route timed out" : String(fallbackError?.message || "OpenRouter free route failed").slice(0, 300);
-        return send(res, 503, { error: primaryMessage + "; бесплатный резерв тоже недоступен: " + fallbackMessage, fallbackAttempted: true }, origin);
+        return send(res, 503, { error: primaryMessage + "; бесплатный резерв тоже недоступен: " + fallbackMessage, fallbackAttempted: true, requestId, durationMs: Date.now() - requestStartedAt }, origin);
       } finally {
         clearTimeout(fallbackTimeout);
       }
