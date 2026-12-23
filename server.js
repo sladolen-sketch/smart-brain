@@ -192,7 +192,7 @@ function chooseAutoProvider(messages) {
   const provider = PROVIDERS[providerId];
   let model = "openrouter/free";
   if (task === "reasoning" && providerId === "deepseek" && provider.models.includes("deepseek-v4-pro")) model = "deepseek-v4-pro";
-  return { providerId, model, task, reason: "Автовыбор по типу задачи; используются только настроенные провайдеры" };
+  return { providerId, model, task, reason: "Smart Auto использует только бесплатный OpenRouter free route; платного fallback нет." };
 }
 
 
@@ -398,7 +398,8 @@ async function handle(req, res) {
   const provider = PROVIDERS[providerId];
   const model = routing ? routing.model : (typeof body.model === "string" && body.model.trim() ? body.model.trim().slice(0, 160) : provider.model);
   if (!provider || !process.env[provider.key]) {
-    return send(res, 503, { error: provider ? provider.name + " is not configured. Add " + provider.key + " in Render Environment." : "Selected AI provider is unavailable." }, origin);
+    const error = routing && !providerId ? "Smart Auto доступен только при настроенном OPENROUTER_API_KEY и использует openrouter/free. Платного fallback нет." : (provider ? provider.name + " is not configured. Add " + provider.key + " in Render Environment." : "Selected AI provider is unavailable.");
+    return send(res, 503, { error }, origin);
   }
 
   const controller = new AbortController();
