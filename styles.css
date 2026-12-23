@@ -392,3 +392,17 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .local-model-test{white-space:pre-wrap;font-size:13px;line-height:1.55;margin-top:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04)}
 .local-model-card .text-link{margin:8px 0}
 @media(max-width:600px){.local-model-actions{display:grid;grid-template-columns:1fr 1fr}.local-model-actions button:first-child{grid-column:1/-1}}
+
+
+/* Smart Brain 6.8 — explicit online / offline chat mode */
+.chat-mode-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.chat-mode-button{display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 9px;min-height:58px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.chat-mode-button>span{grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:rgba(130,115,255,.13);font-size:16px}
+.chat-mode-button b{font-size:12px;line-height:1.2}
+.chat-mode-button small{font-size:9px;color:var(--muted)}
+.chat-mode-button.active{border-color:#8b7bff;background:rgba(120,100,255,.13);box-shadow:inset 0 0 0 1px rgba(139,123,255,.16)}
+.chat-mode-button.active>span{background:rgba(120,100,255,.25);color:#c5baff}
+.chat-mode-hint{grid-column:1/-1;padding:2px 3px 0;color:var(--muted);font-size:10px;line-height:1.45}
+@media(max-width:420px){.chat-mode-panel{gap:6px;padding:7px}.chat-mode-button{grid-template-columns:22px 1fr;gap:2px 6px;padding:8px 7px}.chat-mode-button>span{width:22px;height:22px}.chat-mode-button b{font-size:10px}.chat-mode-button small{font-size:8px}}
+.light .chat-mode-panel{background:#f5f6fc}
+.light .chat-mode-button{color:#28344d}
