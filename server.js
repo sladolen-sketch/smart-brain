@@ -6,8 +6,10 @@ const http = require("node:http");
 
 const PORT = Number(process.env.PORT || 10000);
 const MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "https://sladolen-sketch.github.io")
-  .split(",").map(x => x.trim()).filter(Boolean);
+const ALLOWED_ORIGINS = [...new Set([
+  ...(process.env.ALLOWED_ORIGINS || "https://sladolen-sketch.github.io").split(",").map(x => x.trim()).filter(Boolean),
+  "https://localhost"
+])];
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_MESSAGES = 30;
 const MAX_MESSAGE_CHARS = 6000;
