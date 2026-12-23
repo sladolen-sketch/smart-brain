@@ -1,0 +1,10 @@
+{
+  "appId": "com.smartbrain.personal",
+  "appName": "Smart Brain",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#080b16",
+    "allowMixedContent": false
+  }
+}
