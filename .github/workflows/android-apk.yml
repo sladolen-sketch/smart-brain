@@ -45,8 +45,8 @@ jobs:
 
       - name: Install Capacitor and create Android project
         run: |
-          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/filesystem@^7 @capacitor/file-transfer@^2 @cantoo/capacitor-llama@^0.2.1 esbuild@^0.25
-          npx esbuild local-engine.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/local-engine.bundle.js
+          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/filesystem@^7 @capacitor/file-transfer@^1.0.12 @cantoo/capacitor-llama@^0.1.6 esbuild@^0.25
+          npx esbuild local-engine.js --bundle --platform=browser --format=iife --target=es2020 --external:@wllama/wllama/* --external:node-llama-cpp --outfile=www/local-engine.bundle.js
           npx cap add android
           npx cap sync android
 
