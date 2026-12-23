@@ -63,3 +63,12 @@ Optional model overrides: `GEMINI_MODEL`, `OPENAI_MODEL`, `ANTHROPIC_MODEL`, `DE
 ## Offline knowledge and local inference — planned
 
 The PWA caches its application shell and keeps chat history and personal memory on-device. It also has an IndexedDB-backed offline document library for TXT, Markdown, JSON, CSV, and HTML files (up to 10 MB per imported file). Relevant passages can be retrieved locally and added as context to online AI requests; with no network, Smart Brain can show matching excerpts but cannot yet generate a full model answer. A downloadable local language model and a larger curated reference library are still planned. Full offline answers require a local inference runtime/model compatible with the Android device plus offline reference documents/indexes. Model assets can be large, so device compatibility, free storage, model licensing, and download controls must be handled before enabling local model downloads.
+
+
+## Image and video creation
+
+The Creative Studio includes Meta Muse Image 2 and Muse Video 2 request flows. To enable them, add `META_API_KEY` to the Render service Environment and wait for the service to become LIVE. The browser never receives the provider key; it calls the authenticated Smart Brain API. Image generation returns a WebP preview. Video generation is asynchronous and the app polls the job before downloading its MP4. Usage is subject to Meta API access, pricing, rate limits, and content policies.
+
+## Smart Brain Core model experiments
+
+See [model-lab/README.md](model-lab/README.md). The starter experiment fine-tunes an open Qwen3 base with LoRA using manually curated JSONL examples. It does not train a foundation model from scratch and does not run training on the phone. The app's Model Lab collects only examples explicitly added by the user and exports them as JSONL.
