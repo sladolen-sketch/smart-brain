@@ -39,8 +39,8 @@ const PROVIDERS = {
   deepseek: {
     name: "DeepSeek",
     key: "DEEPSEEK_API_KEY",
-    model: process.env.DEEPSEEK_MODEL || "deepseek-chat",
-    models: [process.env.DEEPSEEK_MODEL || "deepseek-chat", "deepseek-reasoner"],
+    model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
+    models: [process.env.DEEPSEEK_MODEL || "deepseek-flash", "deepseek-v4-pro"],
     url: "https://api.deepseek.com/chat/completions"
   },
   mistral: {
@@ -74,9 +74,9 @@ const PROVIDERS = {
   together: {
     name: "Together AI",
     key: "TOGETHER_API_KEY",
-    model: process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-    models: [process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo"],
-    url: "https://api.together.xyz/v1/chat/completions"
+    model: process.env.TOGETHER_MODEL || "Qwen/Qwen3.5-9B",
+    models: [process.env.TOGETHER_MODEL || "Qwen/Qwen3.5-9B"],
+    url: "https://api.together.ai/v1/chat/completions"
   },
   fireworks: {
     name: "Fireworks AI",
@@ -88,15 +88,15 @@ const PROVIDERS = {
   cerebras: {
     name: "Cerebras",
     key: "CEREBRAS_API_KEY",
-    model: process.env.CEREBRAS_MODEL || "llama-3.3-70b",
-    models: [process.env.CEREBRAS_MODEL || "llama-3.3-70b"],
+    model: process.env.CEREBRAS_MODEL || "qwen-3.8-27b",
+    models: [process.env.CEREBRAS_MODEL || "qwen-3.8-27b"],
     url: "https://api.cerebras.ai/v1/chat/completions"
   },
   huggingface: {
     name: "Hugging Face Inference",
     key: "HF_TOKEN",
-    model: process.env.HF_MODEL || "meta-llama/Llama-3.3-70B-Instruct",
-    models: [process.env.HF_MODEL || "meta-llama/Llama-3.3-70B-Instruct"],
+    model: process.env.HF_MODEL || "deepseek-ai/DeepSeek-V4.1-Flash",
+    models: [process.env.HF_MODEL || "deepseek-ai/DeepSeek-V4.1-Flash"],
     url: "https://router.huggingface.co/v1/chat/completions"
   },
   nebius: {
@@ -109,8 +109,8 @@ const PROVIDERS = {
   zai: {
     name: "Z.ai · GLM",
     key: "ZAI_API_KEY",
-    model: process.env.ZAI_MODEL || "glm-4.6",
-    models: [process.env.ZAI_MODEL || "glm-4.6"],
+    model: process.env.ZAI_MODEL || "glm-5.3",
+    models: [process.env.ZAI_MODEL || "glm-5.3"],
     url: "https://open.bigmodel.cn/api/paas/v4/chat/completions"
   },
   siliconflow: {
@@ -118,7 +118,7 @@ const PROVIDERS = {
     key: "SILICONFLOW_API_KEY",
     model: process.env.SILICONFLOW_MODEL || "deepseek-ai/DeepSeek-V3",
     models: [process.env.SILICONFLOW_MODEL || "deepseek-ai/DeepSeek-V3"],
-    url: "https://api.siliconflow.com/v1/chat/completions"
+    url: "https://api.siliconflow.cn/v1/chat/completions"
   },
   cohere: {
     name: "Cohere",
@@ -197,7 +197,7 @@ function chooseAutoProvider(messages) {
   if (!providerId) return { providerId: DEFAULT_PROVIDER, model: "", task, reason: "Нет доступных провайдеров" };
   const provider = PROVIDERS[providerId];
   let model = provider.model;
-  if (task === "reasoning" && providerId === "deepseek" && provider.models.includes("deepseek-reasoner")) model = "deepseek-reasoner";
+  if (task === "reasoning" && providerId === "deepseek" && provider.models.includes("deepseek-v4-pro")) model = "deepseek-v4-pro";
   return { providerId, model, task, reason: "Автовыбор по типу задачи; используются только настроенные провайдеры" };
 }
 
@@ -337,7 +337,7 @@ async function handle(req, res) {
   }
   if (url.pathname === "/api/models" && req.method === "GET") {
     if (!authOk(req)) return send(res, 401, { error: "Unauthorized" }, origin);
-    return send(res, 200, { providers: [{ id: "auto", name: "Smart Auto · выбор модели под задачу", model: "auto", models: ["auto"] }, ...configuredProviders()], defaultProvider: "auto" }, origin);
+    return send(res, 200, { providers: [{ id: "auto", name: "Smart Auto · выбор модели под задачу", model: "auto", models: ["auto"] }, ...configuredProviders()], catalog: Object.entries(PROVIDERS).map(([id, p]) => ({ id, name: p.name, key: p.key, configured: Boolean(process.env[p.key]) })), defaultProvider: "auto" }, origin);
   }
   if (url.pathname.startsWith("/api/media/")) {
     if (!authOk(req)) return send(res, 401, { error: "Unauthorized" }, origin);
