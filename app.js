@@ -215,7 +215,7 @@ async function refreshLocalModelUI(){
  try{
   const s=await engine.status();
   if(!s.supported){statusEl.textContent=s.reason||'Для офлайн-модели установи Android APK.';buttons.forEach(b=>{if(b)b.disabled=true});return}
-  statusEl.textContent=s.loaded?'Модель загружена в память телефона и готова к работе.':s.downloaded?'Модель скачана · '+(s.size/1048576).toFixed(0)+' МБ · готова к загрузке.':s.partial?'Обнаружен неполный файл модели. Повтори загрузку.':'Модель ещё не скачана. Размер файла около 429 МБ.';
+  statusEl.textContent=s.loaded?'Модель загружена в память телефона и готова к работе.':s.downloaded?'Модель скачана · '+(s.size/1048576).toFixed(0)+' МБ · готова к загрузке.':s.partial?'Обнаружен неполный файл модели. Повтори загрузку.':'Модель ещё не скачана. Размер файла около 2,5 ГБ.';
   if(buttons[0])buttons[0].disabled=s.busy||s.downloaded;
   if(buttons[1])buttons[1].disabled=s.busy||!s.downloaded||s.loaded;
   if(buttons[2])buttons[2].disabled=s.busy||!s.loaded;
@@ -224,7 +224,7 @@ async function refreshLocalModelUI(){
 }
 async function downloadLocalModel(){
  const engine=window.SmartBrainLocalEngine;if(!engine)return notify('Нативный движок доступен только в Android APK.');
- if(!confirm('Скачать Qwen3 0.6B Q4_0? Размер около 429 МБ. Используй Wi-Fi и проверь свободное место.'))return;
+ if(!confirm('Скачать Qwen3 4B Q4_K_M? Размер около 2,5 ГБ. Нужны Wi-Fi и не менее 4 ГБ свободного места. Используй Wi-Fi и проверь свободное место.'))return;
  const button=$('#downloadLocalModel'),progress=$('#localModelProgress'),label=$('#localModelProgressText');
  if(button)button.disabled=true;if(progress){progress.hidden=false;progress.value=0}if(label)label.textContent='Подготовка загрузки…';
  try{
