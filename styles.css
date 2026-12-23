@@ -380,3 +380,15 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .local-model-test{white-space:pre-wrap;font-size:13px;line-height:1.55;margin-top:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04)}
 .local-model-card .text-link{margin:8px 0}
 @media(max-width:600px){.local-model-actions{display:grid;grid-template-columns:1fr 1fr}.local-model-actions button:first-child{grid-column:1/-1}}
+
+.local-model-card{margin-top:18px;padding:16px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px;background:rgba(7,12,25,.32)}
+.local-model-card h3{margin:5px 0;font-size:18px}
+.local-model-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.local-model-actions button{min-height:42px}
+.local-model-actions button:disabled{opacity:.42;cursor:not-allowed}
+.local-model-status{font-size:12px;color:var(--muted);padding:10px 0}
+#localModelProgress{display:block;width:100%;height:9px;margin:8px 0;accent-color:#6b8cff}
+#localModelProgress[hidden]{display:none}
+.local-model-test{white-space:pre-wrap;font-size:13px;line-height:1.55;margin-top:8px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04)}
+.local-model-card .text-link{margin:8px 0}
+@media(max-width:600px){.local-model-actions{display:grid;grid-template-columns:1fr 1fr}.local-model-actions button:first-child{grid-column:1/-1}}
