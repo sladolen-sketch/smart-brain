@@ -754,3 +754,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){.page,.message,.core-orb{animation:none!important;transition:none!important}}
 
 .agent-runner-panel{margin-top:18px}.agent-runner-panel textarea,.agent-runner-panel input{width:100%;margin:7px 0 12px}.agent-runner-panel label{display:block;font-size:.72rem;letter-spacing:.08em;font-weight:700;color:var(--muted);margin-top:12px}.agent-runner-panel .divider{height:1px;background:var(--line);margin:20px 0}.agent-runner-panel h3{margin:8px 0}.agent-runner-panel .automation-screen{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* SMART BRAIN 8.3 — duration controls */
+#agentDurationMinutes{max-width:180px}.agent-runner-panel #agentDurationMinutes{margin-bottom:10px}.agent-runner-panel .muted{display:block;line-height:1.55;margin:5px 0 12px}

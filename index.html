@@ -91,6 +91,8 @@
  <div class="section-head"><div><div class="eyebrow">AUTONOMOUS TASK EXECUTOR</div><h2>Поручить задачу агенту</h2></div><span class="tag">AI + ANDROID</span></div>
  <p class="hint">Опиши результат обычными словами. Агент будет поочерёдно читать экран, выбирать действие и проверять результат. Для отправки сообщения укажи точное имя получателя — отправка блокируется, если это имя не видно в открытом чате.</p>
  <label for="agentTask">ТВОЁ ПОРУЧЕНИЕ</label><textarea id="agentTask" rows="3" placeholder="Например: открой Telegram, найди контакт и отправь ему сообщение…"></textarea>
+ <label for="agentDurationMinutes">СКОЛЬКО ВРЕМЕНИ РАБОТАТЬ (МИНУТЫ, 1–720)</label><input id="agentDurationMinutes" type="number" inputmode="numeric" min="1" max="720" value="60">
+ <small class="muted">Фоновая сессия запускает Android Foreground Service с постоянным уведомлением. Это повышает шанс продолжить работу при свёрнутом приложении, но не переживает принудительную остановку, перезагрузку или ограничения прошивки.</small>
  <label for="agentRecipient">ПОЛУЧАТЕЛЬ ДЛЯ ОТПРАВКИ В TELEGRAM (если нужно)</label><input id="agentRecipient" placeholder="Точное имя контакта или название группы">
  <div class="inline-row"><button class="primary-btn" id="agentRun">Выполнить поручение</button><button class="secondary-btn" id="agentStop" disabled>Остановить</button></div>
  <div class="automation-status" id="agentStatus" aria-live="polite">Агент не запущен.</div><pre class="automation-screen" id="agentLog" aria-live="polite">Журнал действий появится здесь.</pre>

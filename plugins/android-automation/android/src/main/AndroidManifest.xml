@@ -1,1 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><service android:name="com.smartbrain.automation.SmartBrainAccessibilityService" android:label="Smart Brain — управление приложениями" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/smart_brain_accessibility_service" /></service></application></manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+ <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent></queries>
+ <application>
+  <service android:name="com.smartbrain.automation.SmartBrainAccessibilityService" android:label="Smart Brain — управление приложениями" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
+   <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+   <meta-data android:name="android.accessibilityservice" android:resource="@xml/smart_brain_accessibility_service" />
+  </service>
+  <service android:name="com.smartbrain.automation.SmartBrainBackgroundService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+   <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started Smart Brain task automation with an ongoing notification and a user-selected time limit." />
+  </service>
+ </application>
+</manifest>
