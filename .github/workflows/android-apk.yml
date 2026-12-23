@@ -35,6 +35,12 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html app.js styles.css manifest.webmanifest sw.js www/
+          cp -R icons www/icons
+
       - name: Install Capacitor and create Android project
         run: |
           npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
