@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - "app.js"
+      - "local-engine.js"
       - "server.js"
       - "model-lab/**"
       - ".github/workflows/model-lab-validation.yml"
