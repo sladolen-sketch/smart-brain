@@ -4,12 +4,12 @@ import { FileTransfer } from '@capacitor/file-transfer';
 import { LlamaContext } from '@cantoo/capacitor-llama';
 
 const MODEL = {
-  id: 'qwen3-0.6b-q4_0',
-  name: 'Qwen3 0.6B · Q4_0',
-  file: 'Qwen3-0.6B-Q4_0.gguf',
-  url: 'https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf',
-  expectedMinBytes: 350 * 1024 * 1024,
-  approxBytes: 429 * 1024 * 1024
+  id: 'qwen3-4b-q4_k_m',
+  name: 'Qwen3 4B · Q4_K_M',
+  file: 'Qwen3-4B-Q4_K_M.gguf',
+  url: 'https://huggingface.co/ggml-org/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf',
+  expectedMinBytes: 2400 * 1024 * 1024,
+  approxBytes: 2500 * 1024 * 1024
 };
 const MODEL_PATH = 'models/' + MODEL.file;
 let context = null;
@@ -86,12 +86,12 @@ async function load() {
   busy = true;
   try {
     const file = await statModel();
-    if (!file.exists || file.size < MODEL.expectedMinBytes) throw new Error('Сначала скачай локальную модель (около 429 МБ).');
+    if (!file.exists || file.size < MODEL.expectedMinBytes) throw new Error('Сначала скачай локальную модель (около 2,5 ГБ).');
     context = await LlamaContext.from({
       model: absolutePath(file.uri),
-      n_ctx: 3072,
-      n_batch: 128,
-      n_ubatch: 64,
+      n_ctx: 2048,
+      n_batch: 64,
+      n_ubatch: 32,
       n_threads: 4,
       use_mmap: true,
       use_mlock: false
