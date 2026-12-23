@@ -339,3 +339,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+
+/* Smart Brain 6.6 — compact quick actions, touch-friendly on Android */
+.quick-actions{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.quick-actions button{flex:0 0 auto;border:1px solid var(--line,rgba(170,150,255,.22));border-radius:14px;background:rgba(112,86,190,.12);color:inherit;padding:10px 13px;font:inherit;font-size:12px;white-space:nowrap;min-height:40px}.quick-actions button:active{transform:scale(.98)}@media(max-width:760px){.quick-actions{margin:0 -2px;gap:6px}.quick-actions button{padding:9px 11px;font-size:11px}}
