@@ -66,6 +66,17 @@ async function handle(req, res) {
     const configured = Boolean(process.env.APP_ACCESS_TOKEN && process.env.GEMINI_API_KEY);
     return send(res, 200, { ok: true, modelConfigured: configured, model: MODEL }, origin);
   }
+  if (url.pathname === "/api/verify" && req.method === "GET") {
+    if (!process.env.APP_ACCESS_TOKEN || !process.env.GEMINI_API_KEY) {
+      return send(res, 503, { error: "Server is not configured. Add APP_ACCESS_TOKEN and GEMINI_API_KEY in Render." }, origin);
+    }
+    const auth = req.headers.authorization || "";
+    const supplied = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!safeEqual(supplied, process.env.APP_ACCESS_TOKEN)) {
+      return send(res, 401, { error: "App token does not match the Render APP_ACCESS_TOKEN value." }, origin);
+    }
+    return send(res, 200, { ok: true, modelConfigured: true, model: MODEL }, origin);
+  }
   if (url.pathname !== "/api/chat" || req.method !== "POST") {
     return send(res, 404, { error: "Not found" }, origin);
   }
