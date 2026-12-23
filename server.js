@@ -70,6 +70,69 @@ const PROVIDERS = {
     model: process.env.OPENROUTER_MODEL || "openrouter/auto",
     models: [process.env.OPENROUTER_MODEL || "openrouter/auto"],
     url: "https://openrouter.ai/api/v1/chat/completions"
+  },
+  together: {
+    name: "Together AI",
+    key: "TOGETHER_API_KEY",
+    model: process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    models: [process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo"],
+    url: "https://api.together.xyz/v1/chat/completions"
+  },
+  fireworks: {
+    name: "Fireworks AI",
+    key: "FIREWORKS_API_KEY",
+    model: process.env.FIREWORKS_MODEL || "accounts/fireworks/models/llama-v3p3-70b-instruct",
+    models: [process.env.FIREWORKS_MODEL || "accounts/fireworks/models/llama-v3p3-70b-instruct"],
+    url: "https://api.fireworks.ai/inference/v1/chat/completions"
+  },
+  cerebras: {
+    name: "Cerebras",
+    key: "CEREBRAS_API_KEY",
+    model: process.env.CEREBRAS_MODEL || "llama-3.3-70b",
+    models: [process.env.CEREBRAS_MODEL || "llama-3.3-70b"],
+    url: "https://api.cerebras.ai/v1/chat/completions"
+  },
+  huggingface: {
+    name: "Hugging Face Inference",
+    key: "HF_TOKEN",
+    model: process.env.HF_MODEL || "meta-llama/Llama-3.3-70B-Instruct",
+    models: [process.env.HF_MODEL || "meta-llama/Llama-3.3-70B-Instruct"],
+    url: "https://router.huggingface.co/v1/chat/completions"
+  },
+  nebius: {
+    name: "Nebius AI",
+    key: "NEBIUS_API_KEY",
+    model: process.env.NEBIUS_MODEL || "meta-llama/Meta-Llama-3.1-70B-Instruct",
+    models: [process.env.NEBIUS_MODEL || "meta-llama/Meta-Llama-3.1-70B-Instruct"],
+    url: "https://api.tokenfactory.nebius.com/v1/chat/completions"
+  },
+  zai: {
+    name: "Z.ai · GLM",
+    key: "ZAI_API_KEY",
+    model: process.env.ZAI_MODEL || "glm-4.6",
+    models: [process.env.ZAI_MODEL || "glm-4.6"],
+    url: "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+  },
+  siliconflow: {
+    name: "SiliconFlow",
+    key: "SILICONFLOW_API_KEY",
+    model: process.env.SILICONFLOW_MODEL || "deepseek-ai/DeepSeek-V3",
+    models: [process.env.SILICONFLOW_MODEL || "deepseek-ai/DeepSeek-V3"],
+    url: "https://api.siliconflow.com/v1/chat/completions"
+  },
+  cohere: {
+    name: "Cohere",
+    key: "COHERE_API_KEY",
+    model: process.env.COHERE_MODEL || "command-a-03-2025",
+    models: [process.env.COHERE_MODEL || "command-a-03-2025"],
+    url: "https://api.cohere.com/compatibility/v1/chat/completions"
+  },
+  minimax: {
+    name: "MiniMax",
+    key: "MINIMAX_API_KEY",
+    model: process.env.MINIMAX_MODEL || "MiniMax-M2.1",
+    models: [process.env.MINIMAX_MODEL || "MiniMax-M2.1"],
+    url: "https://api.minimax.io/v1/chat/completions"
   }
 };
 
@@ -118,16 +181,16 @@ function chooseAutoProvider(messages) {
   const prompt = [...messages].reverse().find(m => m.role === "user")?.content || "";
   const text = prompt.toLowerCase();
   let task = "general";
-  let priorities = ["gemini", "anthropic", "openai", "deepseek", "mistral", "groq", "xai", "openrouter"];
+  let priorities = ["gemini", "anthropic", "openai", "deepseek", "mistral", "groq", "xai", "openrouter", "together", "fireworks", "cerebras", "huggingface", "nebius", "zai", "siliconflow", "cohere", "minimax"];
   if (/(код|программ|javascript|python|typescript|sql|debug|отлад|алгоритм|функци[яи]|скрипт|разработ)/i.test(text)) {
     task = "coding";
-    priorities = ["deepseek", "anthropic", "openai", "gemini", "groq", "mistral", "openrouter", "xai"];
+    priorities = ["deepseek", "anthropic", "openai", "gemini", "cerebras", "together", "fireworks", "groq", "mistral", "openrouter", "xai", "nebius", "zai"];
   } else if (/(докажи|доказательств|логик|математ|уравнен|рассужд|сравни варианты|сложн(ая|ую) задач|проанализируй)/i.test(text)) {
     task = "reasoning";
-    priorities = ["deepseek", "gemini", "anthropic", "openai", "mistral", "groq", "openrouter", "xai"];
+    priorities = ["deepseek", "gemini", "anthropic", "openai", "cerebras", "mistral", "groq", "openrouter", "together", "fireworks", "xai", "zai"];
   } else if (/(придумай|истори[яю]|сценари|стих|рекламн|креатив|слоган|дизайн|иде[яи])/i.test(text)) {
     task = "creative";
-    priorities = ["gemini", "openai", "anthropic", "xai", "mistral", "deepseek", "groq", "openrouter"];
+    priorities = ["gemini", "openai", "anthropic", "xai", "mistral", "deepseek", "groq", "openrouter", "together", "fireworks", "minimax", "zai"];
   }
   const available = new Set(configuredProviders().map(p => p.id));
   const providerId = priorities.find(id => available.has(id)) || (available.has(DEFAULT_PROVIDER) ? DEFAULT_PROVIDER : "");
