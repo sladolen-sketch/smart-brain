@@ -89,9 +89,9 @@ async function load() {
     if (!file.exists || file.size < MODEL.expectedMinBytes) throw new Error('Сначала скачай локальную модель (около 429 МБ).');
     context = await LlamaContext.from({
       model: absolutePath(file.uri),
-      n_ctx: 2048,
-      n_batch: 256,
-      n_ubatch: 128,
+      n_ctx: 3072,
+      n_batch: 128,
+      n_ubatch: 64,
       n_threads: 4,
       use_mmap: true,
       use_mlock: false
@@ -109,18 +109,22 @@ async function complete(messages, options = {}) {
   if (busy) throw new Error('Локальная модель уже обрабатывает запрос.');
   busy = true;
   try {
-    const clean = (Array.isArray(messages) ? messages : [])
-      .filter(m => m && ['system', 'user', 'assistant'].includes(m.role) && typeof m.content === 'string')
-      .slice(-12)
-      .map(m => ({ role: m.role, content: m.content.slice(0, 5000) }));
+    const source = (Array.isArray(messages) ? messages : [])
+      .filter(m => m && ['system', 'user', 'assistant'].includes(m.role) && typeof m.content === 'string');
+    const system = source.find(m => m.role === 'system');
+    const turns = source.filter(m => m.role !== 'system').slice(-6);
+    const clean = [
+      ...(system ? [{ role: 'system', content: system.content.slice(0, 3000) }] : []),
+      ...turns.map(m => ({ role: m.role, content: m.content.slice(-1400) }))
+    ];
     if (!clean.some(m => m.role === 'user')) throw new Error('Нет пользовательского сообщения.');
     const result = await context.completion({
       messages: clean,
-      n_predict: Math.max(64, Math.min(512, Number(options.maxTokens) || 256)),
-      temperature: 0.7,
-      top_p: 0.9,
-      top_k: 40,
-      penalty_repeat: 1.08
+      n_predict: Math.max(64, Math.min(768, Number(options.maxTokens) || 384)),
+      temperature: Number.isFinite(Number(options.temperature)) ? Math.max(0.1, Math.min(1, Number(options.temperature))) : 0.62,
+      top_p: Number.isFinite(Number(options.topP)) ? Math.max(0.1, Math.min(1, Number(options.topP))) : 0.88,
+      top_k: Math.max(1, Math.min(100, Number(options.topK) || 40)),
+      penalty_repeat: Number.isFinite(Number(options.repeatPenalty)) ? Math.max(1, Math.min(1.5, Number(options.repeatPenalty))) : 1.12
     });
     const answer = String(result.content || result.text || '').trim();
     if (!answer) throw new Error('Локальная модель вернула пустой ответ.');
