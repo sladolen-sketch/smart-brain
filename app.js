@@ -86,7 +86,7 @@ async function findKnowledge(query){
 }
 function renderMemory(){const box=$('#memoryEntries'),q=($('#memorySearch').value||'').toLowerCase();box.innerHTML='';const list=state.memory.filter(m=>(m.text+' '+m.category).toLowerCase().includes(q));if(!list.length){box.innerHTML='<div class="empty-state">Пока ничего нет. Добавь первую запись.</div>';return}list.forEach(m=>{const c=document.createElement('article');c.className='memory-card';const top=document.createElement('div');top.className='memory-card-top';const cat=document.createElement('span');cat.className='category';cat.textContent=m.category;const del=document.createElement('button');del.className='delete-memory';del.textContent='Удалить';del.onclick=()=>{state.memory=state.memory.filter(x=>x.id!==m.id);save();renderMemory();renderHome()};top.append(cat,del);const p=document.createElement('p');p.textContent=m.text;const t=document.createElement('time');t.textContent=new Date(m.created).toLocaleDateString('ru-RU');c.append(top,p,t);box.append(c)})}
 function renderTasks(){const box=$('#taskList');box.innerHTML='';state.tasks.forEach(t=>{const row=document.createElement('label');row.className='task-item'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{t.done=cb.checked;save();renderTasks();renderHome()};const s=document.createElement('span');s.textContent=t.text;const del=document.createElement('button');del.type='button';del.textContent='×';del.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);save();renderTasks();renderHome()};row.append(cb,s,del);box.append(row)})}
-function renderSettings(){const s=state.settings;$('#themeSelect').value=s.theme;$('#assistantName').value=s.name;$('#apiEndpoint').value=s.apiEndpoint||'';$('#appToken').value=s.appToken||'';$('#responseStyle').value=s.responseStyle;$('#temperature').value=s.temperature;$('#autoSpeak').checked=!!s.autoSpeak;document.body.classList.toggle('light',s.theme==='light'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches));const configured=!!(s.apiEndpoint&&s.appToken),ready=aiVerified;$('#statusPill').classList.toggle('online',ready);$('#statusPill').innerHTML='<i></i> '+(ready?'AI CONNECTED':configured?'TOKEN SAVED':'OFFLINE');$('#sideStatus').textContent=ready?'ИИ подключён и проверен':configured?'Токен сохранён · нужна проверка':'Локальный режим';$('#sideModel').textContent=ready?'Gemini 4 · Render':configured?'Gemini 4 · ожидает теста':'Нужен токен сервера';$('#providerStatus').textContent=ready?'Модель отвечает':configured?'Токен сохранён · проверь модель':'Нужен токен сервера';$('#homeProvider').textContent=ready?'Gemini 4 · подключён':configured?'Gemini 4 · ожидает теста':'Gemini API · требуется настройка токена'}
+function renderSettings(){const s=state.settings;$('#themeSelect').value=s.theme;$('#assistantName').value=s.name;$('#apiEndpoint').value=s.apiEndpoint||'';$('#appToken').value=s.appToken||'';$('#responseStyle').value=s.responseStyle;$('#temperature').value=s.temperature;$('#autoSpeak').checked=!!s.autoSpeak;document.body.classList.toggle('light',s.theme==='light'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches));const configured=!!(s.apiEndpoint&&s.appToken),ready=aiVerified;$('#statusPill').classList.toggle('online',ready);$('#statusPill').innerHTML='<i></i> '+(ready?'AI CONNECTED':configured?'TOKEN SAVED':'OFFLINE');$('#sideStatus').textContent=ready?'ИИ подключён и проверен':configured?'Токен сохранён · нужна проверка':'Локальный режим';$('#sideModel').textContent=ready?'Smart Auto · сервер':configured?'Smart Auto · ожидает теста':'Нужен токен сервера';$('#providerStatus').textContent=ready?'Модель отвечает':configured?'Токен сохранён · проверь модель':'Нужен токен сервера';$('#homeProvider').textContent=ready?'Smart Auto · подключён':configured?'Smart Auto · ожидает теста':'Нужен токен сервера и ключ ИИ'}
 function renderHome(){$('#statChats').textContent=state.chats.length;$('#statMemory').textContent=state.memory.length;$('#statTasks').textContent=state.tasks.filter(t=>!t.done).length;const n=['mic','camera','geo','notify','vibrate'].filter(k=>localStorage.getItem('sb_perm_'+k)==='yes').length;$('#statPerms').textContent=n+'/5'}
 function renderChatMode(){const offline=!!state.settings.offlineMode;const on=$('#chatModeOnline'),off=$('#chatModeOffline'),hint=$('#chatModeHint');if(on){on.classList.toggle('active',!offline);on.setAttribute('aria-pressed',String(!offline))}if(off){off.classList.toggle('active',offline);off.setAttribute('aria-pressed',String(offline))}if(hint)hint.textContent=offline?'Офлайн: ответы создаются на телефоне. Интернет и сервер не используются.':'Обычный чат: Smart Auto использует онлайн-модель, а при сбое может перейти на локальную.'}
 function renderAll(){renderChatMode();renderChats();renderMessages();renderMemory();renderTasks();renderSettings();renderHome();renderDeviceStates();if(window.refreshMotion)requestAnimationFrame(()=>window.refreshMotion(document.querySelector('.page.active')));refreshLocalModelUI()}
@@ -308,6 +308,21 @@ async function loadAIModels(silent=true){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(data.error||'HTTP '+response.status);
   const providers=Array.isArray(data.providers)?data.providers:[];
+  const catalog=Array.isArray(data.catalog)?data.catalog:[];
+  const catalogBox=$('#providerCatalog');
+  if(catalogBox&&catalog.length){
+   catalogBox.innerHTML='';
+   catalog.forEach(p=>{
+    const row=document.createElement('div');row.className='provider-row';
+    const mark=document.createElement('span');mark.textContent='✦';
+    const info=document.createElement('div');
+    const name=document.createElement('b');name.textContent=p.name;
+    const key=document.createElement('small');key.textContent=p.key;
+    info.append(name,key);
+    const status=document.createElement('span');status.className='tag'+(p.configured?'':' muted-tag');status.textContent=p.configured?'Ключ добавлен':'Нужен ключ';
+    row.append(mark,info,status);catalogBox.append(row);
+   });
+  }
   select.innerHTML='';
   providers.forEach(p=>(p.models||[p.model]).filter(Boolean).forEach(model=>{
    const option=document.createElement('option');
@@ -328,7 +343,9 @@ async function loadAIModels(silent=true){
    select.value=preferred.value;
    const parts=select.value.split('|');state.settings.aiProvider=parts[0];state.settings.aiModel=parts.slice(1).join('|');save();
   }
-  $('#aiModelStatus').textContent=(providers.some(p=>p.id==='auto')?'Smart Auto доступен · ':'')+Math.max(0,providers.length-(providers.some(p=>p.id==='auto')?1:0))+' подключённых провайдер(а) · выбор сохраняется';
+  const activeCount=providers.filter(p=>p.id!=='auto').length;
+  const missingCount=catalog.filter(p=>!p.configured).length;
+  $('#aiModelStatus').textContent=(providers.some(p=>p.id==='auto')?'Smart Auto доступен · ':'')+activeCount+' подключено · '+missingCount+' ждут API-ключ · выбор сохраняется';
   if(!silent)notify('Список моделей обновлён');
   return true;
  }catch(error){
