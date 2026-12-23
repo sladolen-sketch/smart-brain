@@ -413,8 +413,12 @@ async function handle(req, res) {
     return send(res, 503, { error }, origin);
   }
 
+  const requestId = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const requestStartedAt = Date.now();
+  const modelTimeoutMs = Math.max(30000, Math.min(90000, Number(process.env.MODEL_REQUEST_TIMEOUT_MS) || 80000));
+  console.log(JSON.stringify({ event: "model_request_started", requestId, provider: providerId, model, requestedProvider }));
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 65000);
+  const timeout = setTimeout(() => controller.abort(), modelTimeoutMs);
   try {
     const temperature = Number.isFinite(body.temperature) ? Math.min(1.5, Math.max(0, body.temperature)) : 0.7;
     let result;
@@ -430,9 +434,12 @@ async function handle(req, res) {
       }
     }
     if (!result?.answer) throw new Error(provider.name + " returned an empty response.");
-    return send(res, 200, { answer: result.answer, provider: providerId, providerName: provider.name, model: result.model, requestedProvider, routing: routing ? { task: routing.task, reason: routing.reason } : null }, origin);
+    console.log(JSON.stringify({ event: "model_request_succeeded", requestId, provider: providerId, model: result.model, durationMs: Date.now() - requestStartedAt }));
+    return send(res, 200, { answer: result.answer, provider: providerId, providerName: provider.name, model: result.model, requestedProvider, requestId, durationMs: Date.now() - requestStartedAt, routing: routing ? { task: routing.task, reason: routing.reason } : null }, origin);
   } catch (error) {
-    const primaryMessage = error?.name === "AbortError" ? "Model request timed out" : String(error?.message || "Provider request failed").slice(0, 400);
+    const timedOutAtPrimary = error?.name === "AbortError";
+    const primaryMessage = timedOutAtPrimary ? "Model request timed out after " + modelTimeoutMs + " ms" : String(error?.message || "Provider request failed").slice(0, 400);
+    console.error(JSON.stringify({ event: "model_request_failed", requestId, provider: providerId, model, durationMs: Date.now() - requestStartedAt, timedOut: timedOutAtPrimary, error: primaryMessage }));
 
     // Free-only resilience: if the selected provider fails (for example Gemini quota 429),
     // retry through OpenRouter's free-model router. Never add paid models to this fallback.
@@ -450,6 +457,7 @@ async function handle(req, res) {
           fallbackController.signal
         );
         if (fallback.answer) {
+          console.log(JSON.stringify({ event: "model_fallback_succeeded", requestId, from: providerId, provider: "openrouter", durationMs: Date.now() - requestStartedAt }));
           return send(res, 200, {
             answer: fallback.answer,
             provider: "openrouter",
@@ -468,7 +476,8 @@ async function handle(req, res) {
       }
     }
     const timedOut = error?.name === "AbortError";
-    return send(res, timedOut ? 504 : 502, { error: primaryMessage, fallbackAttempted: providerId !== "openrouter" }, origin);
+    console.error(JSON.stringify({ event: "model_request_finished_with_error", requestId, provider: providerId, durationMs: Date.now() - requestStartedAt, status: timedOut ? 504 : 502 }));
+    return send(res, timedOut ? 504 : 502, { error: primaryMessage, requestId, durationMs: Date.now() - requestStartedAt, fallbackAttempted: providerId !== "openrouter" }, origin);
   } finally {
     clearTimeout(timeout);
   }
