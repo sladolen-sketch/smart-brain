@@ -17,7 +17,7 @@ function renderMemory(){const box=$('#memoryEntries'),q=($('#memorySearch').valu
 function renderTasks(){const box=$('#taskList');box.innerHTML='';state.tasks.forEach(t=>{const row=document.createElement('label');row.className='task-item'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{t.done=cb.checked;save();renderTasks();renderHome()};const s=document.createElement('span');s.textContent=t.text;const del=document.createElement('button');del.type='button';del.textContent='×';del.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);save();renderTasks();renderHome()};row.append(cb,s,del);box.append(row)})}
 function renderSettings(){const s=state.settings;$('#themeSelect').value=s.theme;$('#assistantName').value=s.name;$('#apiEndpoint').value=s.apiEndpoint||'';$('#appToken').value=s.appToken||'';$('#responseStyle').value=s.responseStyle;$('#temperature').value=s.temperature;$('#autoSpeak').checked=!!s.autoSpeak;document.body.classList.toggle('light',s.theme==='light'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches));const ready=!!(s.apiEndpoint&&s.appToken);$('#statusPill').classList.toggle('online',ready);$('#statusPill').innerHTML='<i></i> '+(ready?'AI CONNECTED':'OFFLINE');$('#sideStatus').textContent=ready?'ИИ подключён':'Локальный режим';$('#sideModel').textContent=ready?'GLM-4.7-Flash · Cloudflare':'Нужен токен приложения';$('#providerStatus').textContent=ready?'Сервер настроен':'Нужен токен приложения';$('#homeProvider').textContent=ready?'GLM-4.7-Flash · Cloudflare':'Cloudflare AI · настройка токена'}
 function renderHome(){$('#statChats').textContent=state.chats.length;$('#statMemory').textContent=state.memory.length;$('#statTasks').textContent=state.tasks.filter(t=>!t.done).length;const n=['mic','camera','geo','notify','vibrate'].filter(k=>localStorage.getItem('sb_perm_'+k)==='yes').length;$('#statPerms').textContent=n+'/5'}
-function renderAll(){renderChats();renderMessages();renderMemory();renderTasks();renderSettings();renderHome();renderDeviceStates()}
+function renderAll(){renderChats();renderMessages();renderMemory();renderTasks();renderSettings();renderHome();renderDeviceStates();if(window.refreshMotion)requestAnimationFrame(()=>window.refreshMotion(document.querySelector('.page.active')))}
 function findMemory(q){const w=q.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(x=>x.length>2);return state.memory.map(m=>({...m,score:w.reduce((n,x)=>n+((m.text+' '+m.category).toLowerCase().includes(x)?1:0),0)})).filter(m=>m.score).sort((a,b)=>b.score-a.score).slice(0,5)}
 function localAnswer(q){const s=q.toLowerCase(),r=q.match(/^\s*(?:запомни|сохрани в память|добавь в память)[:\s,.-]*(.+)$/i);if(r&&r[1]){state.memory.unshift({id:id(),text:r[1].trim(),category:'Общее',created:Date.now()});save();renderMemory();return 'Сохранил в локальную память: '+r[1].trim()}const f=findMemory(q);if(/что ты помнишь|покажи.*памят|мои заметки/.test(s))return state.memory.length?state.memory.map(x=>'• ['+x.category+'] '+x.text).join('\n'):'Память пока пуста.';if(f.length)return 'Нашёл в твоей памяти:\n'+f.map(x=>'• '+x.text).join('\n');return 'ИИ-сервер пока не подключён к этому устройству. Открой «Подключения», сохрани токен приложения и проверь соединение. Локально я могу сохранять заметки, искать по памяти, вести задачи и работать с функциями смартфона.'}
 function systemPrompt(){const styles={friendly:'Отвечай дружелюбно, естественно и понятно.',concise:'Отвечай кратко и по делу.',detailed:'Давай подробные, структурированные объяснения.',creative:'Будь креативным, предлагай интересные идеи.'};return 'Ты '+state.settings.name+', персональный помощник пользователя. Отвечай на русском, если пользователь пишет по-русски. '+(styles[state.settings.responseStyle]||styles.friendly)+' Не утверждай, что управляешь смартфоном или выполняешь действия, пока пользователь не подтвердил их и приложение реально не сообщило об успехе. Ты можешь предложить действие, а сайт запросит разрешение отдельно.'}
@@ -54,59 +54,48 @@ const fileInput=$('#workspaceFiles');if(fileInput)fileInput.onchange=()=>{const 
 const hv=$('#homeVoice');if(hv)hv.onclick=()=>{go('chat');voiceInput()};
 const hs=$('#homeShare');if(hs)hs.onclick=()=>$('#shareApp').click();
 
-/* SMART BRAIN 5.5 — scroll choreography + tactile interaction */
+/* SMART BRAIN 5.7 — lightweight, one-shot motion system */
 (function(){
  const selector='.launch-tile,.power-tile,.quick-card,.stat-card,.home-panel,.agent-card,.tool-card,.device-card,.provider-card,.settings-panel,.memory-card,.panel,.control-strip,.file-drop,.calendar-summary>div,.studio-grid>button,.workspace-file';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const seen=new WeakSet();
  let observer=null;
- function reveal(card,index){
+ function show(card,index){
   if(!card||seen.has(card))return;
   seen.add(card);
-  if(reduced){card.style.opacity='1';return}
-  const rect=card.getBoundingClientRect();
-  const direction=(index%3===0)?-1:(index%3===2?1:0);
-  const x=direction* Math.min(42,innerWidth*.09);
-  const y=rect.top>innerHeight*.85?58:34;
-  const delay=Math.min(index%7,5)*55;
-  card.animate([
-   {opacity:0,transform:'translate3d('+x+'px,'+y+'px,0) scale(.94) rotateX(5deg)',filter:'blur(7px)'},
-   {opacity:1,transform:'translate3d(0,-5px,0) scale(1.012) rotateX(0)',filter:'blur(0)',offset:.78},
-   {opacity:1,transform:'translate3d(0,0,0) scale(1) rotateX(0)',filter:'blur(0)'}
-  ],{duration:920,delay,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
+  card.classList.add('sb-card-motion');
+  card.style.setProperty('--sb-delay',Math.min(index%4,3)*42+'ms');
+  requestAnimationFrame(()=>card.classList.add('sb-card-in'));
  }
  function animateCards(root){
   const page=root||document.querySelector('.page.active');
   if(!page)return;
   const cards=[...page.querySelectorAll(selector)];
-  cards.forEach((card,i)=>{
-   seen.delete(card);
-   if(observer)observer.unobserve(card);
-   const rect=card.getBoundingClientRect();
-   if(rect.bottom>0&&rect.top<innerHeight)reveal(card,i);
-   else if(observer)observer.observe(card);
-   else reveal(card,i);
+  cards.forEach((card,index)=>{
+   if(seen.has(card))return;
+   if(reduced){show(card,index);return}
+   if(!observer){show(card,index);return}
+   observer.observe(card);
   });
  }
- if('IntersectionObserver'in window){
-  observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-   if(entry.isIntersecting){
+ if(!reduced&&'IntersectionObserver'in window){
+  observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
     const card=entry.target;
     const page=card.closest('.page');
     const cards=page?[...page.querySelectorAll(selector)]:[];
-    reveal(card,Math.max(0,cards.indexOf(card)));
+    show(card,Math.max(0,cards.indexOf(card)));
     observer.unobserve(card);
-   }
-  }),{threshold:.08,rootMargin:'0px 0px -5% 0px'});
+   });
+  },{threshold:.06,rootMargin:'0px 0px 48px 0px'});
  }
  window.refreshMotion=animateCards;
  window.playPageMotion=animateCards;
  requestAnimationFrame(()=>requestAnimationFrame(()=>animateCards()));
  document.addEventListener('click',e=>{
-  const nav=e.target.closest('[data-page]');
-  if(nav)setTimeout(()=>animateCards(),100);
-  if(e.target.closest('button,a,[role="button"],input[type="checkbox"],.launch-tile,.power-tile,.quick-card')){
-   if(navigator.vibrate)try{navigator.vibrate(7)}catch{}
+  if(e.target.closest('button,a,[role="button"],input[type="checkbox"]')&&navigator.vibrate){
+   try{navigator.vibrate(6)}catch{}
   }
  },{passive:true});
  let pressed=null;
