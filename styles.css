@@ -757,3 +757,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* SMART BRAIN 8.3 — duration controls */
 #agentDurationMinutes{max-width:180px}.agent-runner-panel #agentDurationMinutes{margin-bottom:10px}.agent-runner-panel .muted{display:block;line-height:1.55;margin:5px 0 12px}
+
+/* SMART BRAIN 8.4 — offline power tools */
+.power-tools-panel{margin:22px 0;padding:20px;border:1px solid var(--sb-line);border-radius:20px;background:linear-gradient(145deg,rgba(19,29,50,.94),rgba(11,18,33,.96));box-shadow:var(--sb-glow)}
+.power-tools-panel>label{display:block;margin:14px 0 7px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.1px}
+.power-tools-panel textarea{width:100%;resize:vertical;min-height:125px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0a1120;color:var(--text);line-height:1.55}
+.power-tool-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 15px}
+.power-tool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.power-tool-grid button{min-height:48px;padding:9px 10px;border:1px solid var(--sb-line);border-radius:11px;background:rgba(37,51,80,.58);color:var(--text);font-size:11px;font-weight:700;text-align:left;transition:transform .16s,border-color .16s,background .16s}
+.power-tool-grid button:hover{transform:translateY(-2px);border-color:rgba(103,232,237,.48);background:rgba(53,75,112,.72)}
+.power-tool-result{margin-top:13px;min-height:54px;max-height:300px;overflow:auto;padding:13px;border:1px solid var(--sb-line);border-radius:12px;background:rgba(5,10,20,.48);color:#cbd8f2;font:12px/1.65 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.power-tool-result.is-error{border-color:rgba(255,130,148,.5);color:#ffadb8}
+@media(max-width:1050px){.power-tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.power-tools-panel{padding:14px}.power-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.power-tool-grid button{font-size:10px;min-height:46px;padding:8px}.power-tool-actions>*{flex:1}}
