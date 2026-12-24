@@ -28,7 +28,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html app.js local-engine.js automation-bridge.js styles.css manifest.webmanifest sw.js www/
+          cp index.html app.js power-tools.js local-engine.js automation-bridge.js styles.css manifest.webmanifest sw.js www/
           cp -R icons www/icons
 
       - name: Install and register Capacitor native plugins
