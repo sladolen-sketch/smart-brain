@@ -28,7 +28,7 @@ emails:s=>unique(s.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)||[]).join('\
 urls:s=>unique(s.match(/https?:\/\/[^\s<>"']+/gi)||[]).join('\n')||'Ссылки не найдены',
 hashtags:s=>unique(s.match(/#[\p{L}\p{N}_]+/gu)||[]).join('\n')||'Хештеги не найдены',
 keywords:s=>{const freq=new Map();(s.toLocaleLowerCase('ru').match(/[\p{L}\p{N}]{3,}/gu)||[]).forEach(w=>{if(!stopWords.has(w))freq.set(w,(freq.get(w)||0)+1)});return [...freq].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([w,n])=>w+' — '+n).join('\n')||'Недостаточно текста'},
-slug:s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[а-я]/g,c=>'abcdefghijklmnopqrstuvwxyz'['абвгдежзийклмнопрстуфхцчшщъыьэюя'.indexOf(c)]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
+slug:s=>{const map={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};return s.toLocaleLowerCase('ru').replace(/[а-яё]/g,c=>map[c]??c).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')},
 jsonPretty:s=>JSON.stringify(JSON.parse(s),null,2),
 jsonMin:s=>JSON.stringify(JSON.parse(s)),
 b64encode:utf8ToBase64,
