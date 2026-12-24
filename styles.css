@@ -770,3 +770,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .power-tool-result.is-error{border-color:rgba(255,130,148,.5);color:#ffadb8}
 @media(max-width:1050px){.power-tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.power-tools-panel{padding:14px}.power-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.power-tool-grid button{font-size:10px;min-height:46px;padding:8px}.power-tool-actions>*{flex:1}}
+
+/* SMART BRAIN 8.5 — creator toolkit */
+.creator-toolkit{margin:22px 0;padding:20px;border:1px solid var(--sb-line);border-radius:20px;background:linear-gradient(145deg,rgba(24,29,53,.92),rgba(12,19,35,.96));box-shadow:var(--sb-glow)}
+.creator-prompt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.creator-prompt-grid button{min-height:64px;padding:12px;border:1px solid var(--sb-line);border-radius:13px;background:rgba(37,51,80,.55);color:var(--text);font-size:12px;font-weight:700;text-align:left;line-height:1.4;transition:transform .18s,border-color .18s,background .18s}
+.creator-prompt-grid button:hover{transform:translateY(-2px);border-color:rgba(155,140,255,.58);background:rgba(65,60,112,.5)}
+@media(max-width:760px){.creator-toolkit{padding:14px}.creator-prompt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.creator-prompt-grid button{font-size:11px;min-height:60px;padding:9px}}
