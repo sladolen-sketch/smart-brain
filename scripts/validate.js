@@ -9,19 +9,20 @@ const required=['index.html','app.js','power-tools.js','styles.css','sw.js','man
 for(const file of required){if(!fs.existsSync(path.join(root,file)))fail('Missing required file '+file);else ok('Found '+file)}
 if(process.exitCode)process.exit(1);
 const html=read('index.html'),css=read('styles.css'),sw=read('sw.js'),workflow=read('.github/workflows/android-apk.yml');
-const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+const extract=(source,token)=>source.split(token).slice(1).map(part=>part.split('"')[0]);
+const ids=extract(html,'id="');
 const duplicateIds=ids.filter((id,i)=>ids.indexOf(id)!==i);
 if(duplicateIds.length)fail('Duplicate HTML ids: '+[...new Set(duplicateIds)].join(', '));else ok('HTML ids are unique');
-const toolIds=[...html.matchAll(/data-power-tool="([^"]+)"/g)].map(m=>m[1]);
+const toolIds=extract(html,'data-power-tool="');
 if(toolIds.length!==25||new Set(toolIds).size!==25)fail('Expected 25 unique power tools, found '+toolIds.length);else ok('25 unique power tools registered');
-const creatorCount=[...html.matchAll(/data-prompt="[^"]+"/g)].length;
+const creatorCount=html.split('data-prompt="').length-1;
 if(creatorCount<15)fail('Creator toolkit prompt count is below 15');else ok(creatorCount+' creator prompts registered');
 if(!css.includes('--sb-line:'))fail('Missing --sb-line theme variable');else ok('Power tools theme variables present');
-const filesMatch=sw.match(/const FILES=\\[(.*?)\\];/);
-if(!filesMatch)fail('Service worker asset list missing');
+const start=sw.indexOf('const FILES=['),end=sw.indexOf('];',start);
+if(start<0||end<0)fail('Service worker asset list missing');
 else{
- const assets=[...filesMatch[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
- for(const asset of assets){const local=asset.replace(/^\\.\\//,'');if(!fs.existsSync(path.join(root,local)))fail('Service worker caches missing asset '+asset)}
+ const assets=sw.slice(start+'const FILES=['.length,end).split("'").filter((_,i)=>i%2===1);
+ for(const asset of assets){const local=asset.startsWith('./')?asset.slice(2):asset;if(!fs.existsSync(path.join(root,local)))fail('Service worker caches missing asset '+asset)}
  ok('Service worker cache assets exist');
 }
 if(!workflow.includes('index.html app.js power-tools.js'))fail('Android workflow does not copy power-tools.js');else ok('Android build includes power tools');
