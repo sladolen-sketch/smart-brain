@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "prestart": "node --check server.js && node --check app.js && node --check power-tools.js && node --check local-engine.js && node --check automation-bridge.js && node --check sw.js"
+    "prestart": "npm test && node --check server.js && node --check app.js && node --check power-tools.js && node --check local-engine.js && node --check automation-bridge.js && node --check sw.js",
+    "test": "node scripts/validate.js"
   },
   "engines": {
     "node": ">=20"
