@@ -5,7 +5,8 @@
   "description": "Secure API gateway for Smart Brain PWA",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "prestart": "node --check server.js && node --check power-tools.js"
   },
   "engines": {
     "node": ">=20"
