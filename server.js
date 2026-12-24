@@ -464,7 +464,9 @@ async function handle(req, res) {
             providerName: "OpenRouter · бесплатный резерв",
             model: fallback.model,
             requestedProvider,
-            fallback: { from: providerId, reason: primaryMessage },\n            requestId,\n            durationMs: Date.now() - requestStartedAt,
+            fallback: { from: providerId, reason: primaryMessage },
+            requestId,
+            durationMs: Date.now() - requestStartedAt,
             routing: { task: "fallback", reason: "Основной провайдер недоступен; использован только бесплатный маршрут OpenRouter." }
           }, origin);
         }
