@@ -44,7 +44,7 @@ public class SmartBrainFloatingService extends Service {
  private TextView text(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER);t.setPadding(12,10,12,10);return t;}
  private Button action(String label){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setTextSize(12);b.setAllCaps(false);b.setBackground(shape(0xff202d4a,18));return b;}
  private void buildOverlay(){
-  root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(8,8,8,8);root.setBackground(shape(0xf2111b30,24));
+  root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);root.setPadding(8,8,8,8);root.setBackground(shape(0xf2111b30,24));
   bubble=text("✦",25,Color.WHITE);bubble.setTypeface(Typeface.DEFAULT_BOLD);bubble.setBackground(shape(0xff6556df,100));bubble.setElevation(12f);root.addView(bubble,new LinearLayout.LayoutParams(58,58));
   panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(8,8,8,8);panel.setVisibility(View.GONE);
   TextView title=text("SMART BRAIN",12,0xffcbd7ff);title.setTypeface(Typeface.DEFAULT_BOLD);panel.addView(title);
