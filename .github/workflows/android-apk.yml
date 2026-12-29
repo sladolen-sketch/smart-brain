@@ -5,6 +5,10 @@ on:
   push:
     branches: [smart-brain-2.0]
 
+concurrency:
+  group: smart-brain-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   actions: read
@@ -44,6 +48,21 @@ jobs:
           # Shizuku API 13.1.5 requires Android API 24; Galaxy A52 (Android 14) is supported.
           sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
           grep -n 'minSdkVersion' android/variables.gradle
+          # Keep this debug build installable alongside any existing Smart Brain APK.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          if 'applicationIdSuffix " .beta"' in s:
+              raise SystemExit('Unexpected malformed beta suffix')
+          if 'applicationIdSuffix ".beta"' not in s:
+              marker = '    buildTypes {\n'
+              if marker not in s:
+                  raise SystemExit('Could not locate Android buildTypes block')
+              s = s.replace(marker, marker + '        debug { applicationIdSuffix ".beta" }\n', 1)
+              p.write_text(s)
+          print('Debug package suffix configured: .beta')
+          PY
           echo "Registered native plugins:"
           cat android/app/src/main/assets/capacitor.plugins.json || true
 
@@ -81,7 +100,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: smart-brain-android-apk
+          name: smart-brain-2.0-beta-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
