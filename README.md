@@ -42,7 +42,9 @@ The Render Blueprint uses the free web-service plan in Frankfurt. Free services 
 
 ## Android device capabilities
 
-The app can request browser-supported camera, microphone, geolocation and notification permissions after a user action. It cannot silently control arbitrary Android apps, tap arbitrary screen controls, read private app data, or bypass Android permission prompts. Broader automation requires a separate native Android app and OS-level permissions.
+The app can request browser-supported camera, microphone, geolocation and notification permissions after a user action. The Android APK includes an opt-in AccessibilityService bridge for visible UI inspection and interaction, plus Android intents for launching apps and opening ordinary web URLs. Users must explicitly enable the service in Android settings. It cannot bypass app logins, protected screens, OS permission prompts, or private app sandboxes. Website interaction uses the browser visible accessibility tree; sites that block automation or expose no accessible controls may require manual interaction. A system share-sheet action can hand text to any installed app, but the user chooses the destination app and recipient in Android's own chooser.
+
+The native agent supports user-started, bounded task sessions. Keep the service visible and cancellable; do not use AccessibilityService to bypass platform security or hide activity. Google Play restricts autonomous decision-making through AccessibilityService for apps that are not qualifying assistive technologies, so distribution and intended-use disclosures must be reviewed before Play publication.
 
 ## Data and privacy
 
@@ -108,3 +110,30 @@ Vault secrets and the API access token are encrypted with AES-GCM using a non-ex
 ## Offline power tools — 25 utilities
 
 The Tools page includes a mobile-friendly offline workshop with 25 utilities: text cleanup, line sorting/deduplication, case conversion, text statistics, email/link/hashtag extraction, keyword frequency, URL slugs, JSON formatting/minification, UTF-8 Base64, URL encoding, CSV/JSON conversion, checklists, and numbered lists. Processing is local in the browser; text is not uploaded. Results can be copied or downloaded as TXT.
+
+## Samsung Galaxy A52: расширенный режим управления
+
+The Android device panel reads the actual manufacturer, model, Android API level, security patch and build fingerprint from the handset. This avoids assuming that every Galaxy A52 regional variant has the same firmware.
+
+Optional Shizuku companion support:
+- Includes the official Shizuku API 13.1.5 and provider dependency.
+- Detects whether the Shizuku manager is installed, whether its Binder server is alive, whether Smart Brain has been granted permission, and whether the backend is ADB (UID 2000) or root (UID 0).
+- Can open the manager and request Shizuku permission through its official permission dialog; this is always user-approved.
+- Provides links to the official setup guide and API documentation.
+- Opens Android Developer Options so the owner can enable Wireless debugging and pair Shizuku.
+- Does **not** silently enable debugging, start an ADB server, root the phone, grant Shizuku permissions, or execute arbitrary shell commands. Shizuku's ADB identity is limited and its server must be started by the owner; on non-rooted devices it generally needs restarting after reboot.
+- Samsung Auto Blocker can restrict USB/Wi-Fi debugging on supported firmware. The app explains this possibility but never disables it automatically.
+
+The Galaxy A52 family is documented for Android 14. Samsung's published security-patch support dates vary by model and region, so the in-app device profile is the source of truth for an individual handset. Samsung DeX is not listed for the A52 in Samsung's current compatibility FAQ; do not assume wired DeX is available. Good Lock modules are optional and region/model dependent, not a prerequisite for automation.
+
+References:
+- https://doc.samsungmobile.com/SM-A525F/018189210320/eng.html
+- https://www.samsungknox.com/en/knox-platform/supported-devices/2.4%2B%2B
+- https://shizuku.rikka.app/
+- https://github.com/RikkaApps/Shizuku-API
+- https://developer.android.com/guide/components/activities/secure-bal
+- https://www.samsung.com/us/support/answer/ANS10001972/
+
+Android APK minimum supported version is API 24 (Android 7.0) because the optional Shizuku API integration requires API 24. Galaxy A52 on Android 14 is within the supported range. The PWA/web build is unaffected.
+
+The CI debug APK uses the package ID `com.smartbrain.personal.beta` so it can be installed alongside an existing Smart Brain app without replacing its private data. It is a test build, not an in-place update. In-place updates require the original app signing key and matching application ID.

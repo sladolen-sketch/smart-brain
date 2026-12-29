@@ -2,6 +2,12 @@ name: Build Smart Brain Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [smart-brain-2.0]
+
+concurrency:
+  group: smart-brain-android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -12,15 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -39,6 +45,24 @@ jobs:
           npx esbuild automation-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/automation.bundle.js
           npx cap add android
           npx cap sync android
+          # Shizuku API 13.1.5 requires Android API 24; Galaxy A52 (Android 14) is supported.
+          sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
+          grep -n 'minSdkVersion' android/variables.gradle
+          # Keep this debug build installable alongside any existing Smart Brain APK.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          if 'applicationIdSuffix " .beta"' in s:
+              raise SystemExit('Unexpected malformed beta suffix')
+          if 'applicationIdSuffix ".beta"' not in s:
+              marker = '    buildTypes {\n'
+              if marker not in s:
+                  raise SystemExit('Could not locate Android buildTypes block')
+              s = s.replace(marker, marker + '        debug { applicationIdSuffix ".beta" }\n', 1)
+              p.write_text(s)
+          print('Debug package suffix configured: .beta')
+          PY
           echo "Registered native plugins:"
           cat android/app/src/main/assets/capacitor.plugins.json || true
 
@@ -74,14 +98,15 @@ jobs:
           ./gradlew --init-script ../gradle-init.gradle --no-daemon --max-workers=2 assembleDebug
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: smart-brain-android-apk
+          name: smart-brain-2.0-beta-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish APK release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         continue-on-error: true
         with:

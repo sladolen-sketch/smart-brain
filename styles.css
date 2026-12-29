@@ -777,3 +777,86 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .creator-prompt-grid button{min-height:64px;padding:12px;border:1px solid var(--sb-line);border-radius:13px;background:rgba(37,51,80,.55);color:var(--text);font-size:12px;font-weight:700;text-align:left;line-height:1.4;transition:transform .18s,border-color .18s,background .18s}
 .creator-prompt-grid button:hover{transform:translateY(-2px);border-color:rgba(155,140,255,.58);background:rgba(65,60,112,.5)}
 @media(max-width:760px){.creator-toolkit{padding:14px}.creator-prompt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.creator-prompt-grid button{font-size:11px;min-height:60px;padding:9px}}
+
+/* SMART BRAIN 2.0 — dedicated autonomy command center */
+.autopilot-hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,38px);border:1px solid rgba(122,151,255,.24);border-radius:24px;background:radial-gradient(ellipse at 88% 15%,rgba(86,112,245,.25),transparent 36%),linear-gradient(135deg,#111d38 0%,#11172c 54%,#0b2636 100%);box-shadow:0 22px 65px rgba(4,9,24,.3)}
+.autopilot-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.autopilot-title-row h1{font-size:clamp(30px,5vw,48px);margin:12px 0 8px;letter-spacing:-1.8px}.autopilot-title-row h1 em{font-style:normal;color:#9baeff}.autopilot-title-row p{max-width:610px;color:#aebbd5;line-height:1.65;font-size:13px}.autopilot-core{display:grid;place-items:center;flex:0 0 90px;width:90px;height:90px;border:1px solid rgba(154,176,255,.42);border-radius:28px;background:radial-gradient(circle,rgba(128,153,255,.28),rgba(53,77,142,.12));color:#c6d1ff;font-size:38px;box-shadow:0 0 55px rgba(94,119,255,.22);animation:ap-float 4s ease-in-out infinite}@keyframes ap-float{50%{transform:translateY(-5px);box-shadow:0 0 68px rgba(94,119,255,.32)}}
+.autopilot-status-row{display:flex;align-items:center;gap:9px;margin-top:18px;color:#dce6ff;font-size:11px}.autopilot-live-dot{width:8px;height:8px;border-radius:50%;background:#57e3bd;box-shadow:0 0 12px #57e3bd}.autopilot-chip{margin-left:auto;padding:6px 9px;border:1px solid rgba(140,163,230,.2);border-radius:99px;color:#aebce0;font-size:9px;letter-spacing:1px}
+.autopilot-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.85fr);gap:15px;margin-top:16px}.autopilot-task-card,.autopilot-mini-card,.autopilot-log-card{padding:20px;border:1px solid var(--sb-line);border-radius:19px;background:linear-gradient(145deg,rgba(20,30,52,.94),rgba(11,18,33,.96));box-shadow:var(--sb-glow)}.autopilot-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.autopilot-card-head h2{margin:6px 0;font-size:19px}.autopilot-step-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(91,124,224,.16);color:#aebeff;font-size:22px}.autopilot-task-card>p{color:var(--muted);font-size:12px;line-height:1.6}.autopilot-task-card textarea{width:100%;min-height:135px;margin:10px 0;padding:14px;border:1px solid rgba(137,159,218,.24);border-radius:14px;background:rgba(5,11,23,.72);color:var(--text);resize:vertical;line-height:1.6}.autopilot-input-grid{display:grid;grid-template-columns:1fr 170px;gap:12px}.autopilot-input-grid label{display:block;margin:5px 0 7px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1px}.autopilot-input-grid input,.autopilot-input-grid select{width:100%;min-width:0}.autopilot-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.autopilot-actions .primary-btn{flex:1;min-height:47px}.danger-btn{padding:11px 16px;border:1px solid rgba(255,115,137,.34);border-radius:12px;background:rgba(110,35,55,.22);color:#ffb4c1;font-weight:800}.danger-btn:disabled{opacity:.45}.autopilot-footnote{display:block;margin-top:12px;color:var(--muted);font-size:10px;line-height:1.5}.autopilot-side{display:grid;gap:15px;align-content:start}.autopilot-mini-card h3{margin:8px 0 13px;font-size:16px}.autopilot-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.autopilot-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:96px;padding:12px;border:1px solid var(--sb-line);border-radius:13px;background:rgba(36,51,81,.42);color:var(--text);text-align:left}.autopilot-shortcuts button>span{color:#aebeff;font-size:18px}.autopilot-shortcuts b{font-size:11px}.autopilot-shortcuts small{color:var(--muted);font-size:9px;line-height:1.4}.autopilot-shortcuts button:hover{border-color:rgba(124,153,255,.48);transform:translateY(-2px)}.autopilot-safety ul{margin:0;padding-left:17px;color:var(--muted);font-size:11px;line-height:1.9}.autopilot-log-card{margin-top:15px}.autopilot-run-status{margin:12px 0;padding:11px 13px;border:1px solid var(--sb-line);border-radius:11px;background:rgba(6,12,23,.5);color:#b8c8ed;font-size:12px}.autopilot-log-card pre{max-height:230px;overflow:auto;margin:0;padding:13px;border-radius:11px;background:rgba(4,8,17,.65);color:#a9badc;font:11px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.autopilot-bottom{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.autopilot-bottom>*{flex:1}
+@media(max-width:850px){.autopilot-layout{grid-template-columns:1fr}.autopilot-side{grid-template-columns:1fr 1fr}}@media(max-width:600px){.autopilot-hero{padding:19px;border-radius:18px}.autopilot-core{width:58px;height:58px;flex-basis:58px;border-radius:18px;font-size:27px}.autopilot-title-row h1{font-size:31px}.autopilot-task-card,.autopilot-mini-card,.autopilot-log-card{padding:14px}.autopilot-side{grid-template-columns:1fr}.autopilot-input-grid{grid-template-columns:1fr 125px}.autopilot-shortcuts button{min-height:88px}.autopilot-actions>*{min-width:0}.autopilot-actions .primary-btn{flex:1 1 100%}}
+
+/* Advanced Android / Shizuku companion panel */
+.shizuku-panel{margin-top:16px;border-color:rgba(111,147,225,.34);background:radial-gradient(ellipse at 90% 0%,rgba(73,104,196,.12),transparent 42%),linear-gradient(145deg,#131e34,#101728)}
+.shizuku-status{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid rgba(117,147,204,.23);background:#0a1426;color:#b9c9e8;font-size:12px}
+.shizuku-guide{margin-top:15px;padding:14px;border-radius:12px;background:rgba(6,12,24,.48);color:#9eacc5;font-size:11px;line-height:1.7}
+.shizuku-guide b{color:#e2eaff;font-size:12px}.shizuku-guide ol{padding-left:19px}.shizuku-guide p{color:#d4b98e}
+.shizuku-links{display:flex;gap:15px;flex-wrap:wrap;margin-top:12px}.shizuku-links a{color:#9eafff;font-size:10px;text-decoration:none}.shizuku-links a:hover{text-decoration:underline}
+.shizuku-actions{flex-wrap:wrap}.shizuku-actions button{min-height:40px}
+
+.samsung-device-card{margin-top:16px}.device-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.device-fact{min-width:0;padding:11px;border:1px solid rgba(117,147,204,.2);border-radius:10px;background:#0a1426}.device-fact small,.device-fact b{display:block}.device-fact small{color:#7f91b2;font-size:9px;letter-spacing:.6px}.device-fact b{margin-top:6px;color:#e3ebff;font-size:11px;overflow-wrap:anywhere}
+@media(max-width:620px){.device-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#shizukuGrant:disabled{opacity:.45;cursor:not-allowed}
+
+.app-picker-row select{flex:1;min-width:0}.app-picker-row button{flex:0 0 auto}@media(max-width:520px){.app-picker-row{align-items:stretch;flex-direction:column}.app-picker-row button{width:100%}}
+
+/* SMART BRAIN — floating assistant controls */
+.floating-assistant-panel{margin:16px 0;padding:clamp(16px,2.5vw,22px);border:1px solid rgba(111,147,225,.34);border-radius:20px;background:radial-gradient(ellipse at 92% 0%,rgba(93,105,224,.16),transparent 42%),linear-gradient(145deg,#17213b,#10182b);box-shadow:0 18px 48px rgba(2,8,22,.22)}
+.floating-assistant-panel .inline-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.floating-assistant-panel .inline-row button{min-height:44px}
+@media(max-width:600px){.floating-assistant-panel{padding:14px;border-radius:16px}.floating-assistant-panel .inline-row button{flex:1 1 100%}}
+
+/* SMART BRAIN 2.1 — calmer, clearer mobile workspace */
+:root{--sb-surface:rgba(21,24,47,.92);--sb-border:rgba(157,139,226,.22);--sb-ease:cubic-bezier(.2,.7,.25,1)}
+.panel,.settings-panel,.tool-card,.device-card,.stat-card,.quick-card,.memory-card,.agent-card{border-color:var(--sb-border);border-radius:18px}
+.panel{padding:clamp(15px,2.2vw,22px)}
+button,a,.quick-card,.stat-card{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8edfff;outline-offset:3px}
+.primary-btn,.secondary-btn,.ghost-btn,.danger-btn,.nav-item,.mobile-dock button,.quick-card,.power-tile,.launch-tile{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}
+.primary-btn:hover,.secondary-btn:hover,.ghost-btn:hover,.danger-btn:hover,.nav-item:hover,.mobile-dock button:hover{transform:none;filter:brightness(1.08)}
+.primary-btn:active,.secondary-btn:active,.ghost-btn:active,.danger-btn:active{transform:none;filter:brightness(.96)}
+.page{animation:sbPageIn .24s ease both}
+@keyframes sbPageIn{from{opacity:.55}to{opacity:1}}
+@media(max-width:760px){
+ html{scroll-padding-top:66px}
+ body{overflow-x:hidden}
+ .main-area{width:100%;min-width:0}
+ .topbar{position:sticky;top:0;height:58px;padding:0 11px;gap:8px}
+ .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.7px}
+ .top-actions{flex-shrink:0}
+ .page{width:100%;max-width:100%;padding:18px 12px calc(92px + env(safe-area-inset-bottom))}
+ .page-heading{margin-bottom:18px}
+ .page-heading h1{font-size:clamp(29px,8vw,36px);line-height:1.12;letter-spacing:-1.1px}
+ .page-heading p,.hint,.notice p{font-size:12px;line-height:1.65}
+ .panel,.settings-panel,.tool-card{padding:15px;border-radius:16px}
+ .section-head{align-items:flex-start;gap:10px;margin:18px 0 11px}
+ .section-head h2{font-size:16px;line-height:1.3}
+ .section-head .tag{flex-shrink:0}
+ .inline-row{align-items:stretch;gap:8px}
+ .inline-row>*{min-width:0}
+ .inline-row button{min-height:42px}
+ .automation-controls input,.automation-controls select,.agent-runner-panel input,.agent-runner-panel textarea{width:100%;max-width:100%;min-width:0;font-size:14px}
+ .automation-screen,.power-tool-result{max-width:100%;font-size:11px;overflow-wrap:anywhere}
+ .hero-premium{border-radius:21px}
+ .hero-premium h1{font-size:clamp(34px,9vw,43px);letter-spacing:-1.7px}
+ .hero-visual{min-height:205px;height:205px}
+ .hero-glow{max-width:100%}
+ .stats-grid{gap:8px}
+ .quick-grid{gap:8px}
+ .quick-card{min-width:0;min-height:116px;padding:12px}
+ .quick-card b,.quick-card small{overflow-wrap:anywhere}
+ .mobile-dock{padding-bottom:env(safe-area-inset-bottom);max-width:calc(100vw - 24px)}
+ .mobile-dock button{min-width:58px}
+ .chat-layout{padding-bottom:env(safe-area-inset-bottom)}
+ .composer{margin-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:390px){
+ .page{padding-left:10px;padding-right:10px}
+ .top-actions .status-pill{max-width:116px;overflow:hidden}
+ .section-head{flex-wrap:wrap}
+ .inline-row button{flex:1 1 100%}
+ .device-facts{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .page,.hero-visual,.ambient,.brand-orb,.core-orb,.orb-ring,.orb-chip{animation:none!important}
+}
