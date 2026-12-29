@@ -797,3 +797,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:620px){.device-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #shizukuGrant:disabled{opacity:.45;cursor:not-allowed}
+
+.app-picker-row select{flex:1;min-width:0}.app-picker-row button{flex:0 0 auto}@media(max-width:520px){.app-picker-row{align-items:stretch;flex-direction:column}.app-picker-row button{width:100%}}
