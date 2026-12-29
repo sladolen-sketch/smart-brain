@@ -2,7 +2,7 @@ name: Smart Brain quality checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, smart-brain-2.0]
   pull_request:
     branches: [main]
 
