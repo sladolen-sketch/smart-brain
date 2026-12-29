@@ -116,7 +116,9 @@ The Tools page includes a mobile-friendly offline workshop with 25 utilities: te
 The Android device panel reads the actual manufacturer, model, Android API level, security patch and build fingerprint from the handset. This avoids assuming that every Galaxy A52 regional variant has the same firmware.
 
 Optional Shizuku companion support:
-- Detects whether the official Shizuku manager package is installed and can open it.
+- Includes the official Shizuku API 13.1.5 and provider dependency.
+- Detects whether the Shizuku manager is installed, whether its Binder server is alive, whether Smart Brain has been granted permission, and whether the backend is ADB (UID 2000) or root (UID 0).
+- Can open the manager and request Shizuku permission through its official permission dialog; this is always user-approved.
 - Provides links to the official setup guide and API documentation.
 - Opens Android Developer Options so the owner can enable Wireless debugging and pair Shizuku.
 - Does **not** silently enable debugging, start an ADB server, root the phone, grant Shizuku permissions, or execute arbitrary shell commands. Shizuku's ADB identity is limited and its server must be started by the owner; on non-rooted devices it generally needs restarting after reboot.
