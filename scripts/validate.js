@@ -36,6 +36,7 @@ else{
  ok('Service worker cache assets exist');
 }
 if(!workflow.includes('index.html app.js power-tools.js'))fail('Android workflow does not copy power-tools.js');else ok('Android build includes power tools');
+if(!workflow.includes('applicationIdSuffix ".beta"')||!workflow.includes('minSdkVersion = 24'))fail('Android beta build must use an isolated package ID and Shizuku-compatible minimum SDK');else ok('Android beta build is isolated from existing installs and targets API 24+');
 if(!html.includes("load('app.js',()=>load('power-tools.js'"))fail('PWA does not load power-tools.js');else ok('PWA script loader includes power tools');
 try{JSON.parse(read('manifest.webmanifest'));ok('Web app manifest is valid JSON')}catch(e){fail('Invalid manifest JSON: '+e.message)}
 if(process.exitCode)process.exit(1);
