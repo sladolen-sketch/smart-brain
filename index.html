@@ -143,6 +143,11 @@
   <button class="secondary-btn" id="automationInspect">Прочитать структуру экрана</button>
  </div>
  <pre class="automation-screen" id="automationScreen" aria-live="polite">Структура экрана появится здесь.</pre>
+ <div class="panel samsung-device-card" id="samsungDeviceInfo">
+  <div class="section-head"><div><div class="eyebrow">SAMSUNG DEVICE PROFILE</div><h2>Диагностика Galaxy</h2></div><button class="secondary-btn" id="refreshDeviceInfo">Обновить</button></div>
+  <div class="device-facts" id="deviceFacts"><span>Получаю данные устройства из Android…</span></div>
+  <p class="hint">Профиль читается непосредственно из системы телефона. Номер сборки и патч помогают подобрать совместимые команды и выявить ограничения прошивки.</p>
+ </div>
  <div class="panel shizuku-panel" id="advancedAccessPanel">
   <div class="section-head"><div><div class="eyebrow">ADVANCED ANDROID ACCESS</div><h2>Расширенный системный доступ</h2></div><span class="tag">OPTIONAL</span></div>
   <p class="hint">Shizuku может предоставить приложению ограниченные системные API с правами ADB после отдельной настройки. Это не root и не полный контроль: доступ зависит от Android, команды ADB и разрешений, которые ты выдашь.</p>
