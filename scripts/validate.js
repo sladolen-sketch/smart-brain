@@ -9,6 +9,9 @@ const required=['index.html','app.js','power-tools.js','styles.css','sw.js','man
 for(const file of required){if(!fs.existsSync(path.join(root,file)))fail('Missing required file '+file);else ok('Found '+file)}
 if(process.exitCode)process.exit(1);
 const html=read('index.html'),css=read('styles.css'),sw=read('sw.js'),workflow=read('.github/workflows/android-apk.yml');
+const localEngine=read('local-engine.js');
+if(!localEngine.includes("id: 'qwen3-0.6b-q4_0'")||!localEngine.includes('expectedMinBytes: 400 * 1024 * 1024'))fail('Local model must use the A52 smoke-test Qwen3 0.6B Q4_0 profile');else ok('Local model profile matches the 429 MB A52 smoke-test target');
+if(localEngine.includes('Qwen3-4B-Q4_K_M.gguf')||html.includes('Qwen3 4B · Q4_K_M')||html.includes('2,5 ГБ'))fail('Legacy 4B local model references remain in the active UI/runtime');else ok('No legacy 4B model references remain in the active UI/runtime');
 const extract=(source,token)=>source.split(token).slice(1).map(part=>part.split('"')[0]);
 const ids=extract(html,'id="');
 const duplicateIds=ids.filter((id,i)=>ids.indexOf(id)!==i);
