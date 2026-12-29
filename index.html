@@ -135,6 +135,12 @@
  <p class="hint">Нативный мост позволяет Smart Brain видеть доступные элементы экрана и взаимодействовать с ними. Службу нужно один раз включить в системных настройках Android. После включения она может работать, когда окно Smart Brain закрыто, в пределах ограничений Android.</p>
  <div class="automation-status" id="automationStatus" aria-live="polite">Проверяю нативный мост…</div>
  <div class="inline-row"><button class="primary-btn" id="automationEnable">Включить службу Android</button><button class="secondary-btn" id="automationRefresh">Проверить статус</button></div>
+ <div class="panel floating-assistant-panel" id="floatingAssistantPanel">
+  <div class="section-head"><div><div class="eyebrow">ALWAYS-AVAILABLE SHORTCUT</div><h2>Плавающий помощник</h2></div><span class="tag">ANDROID OVERLAY</span></div>
+  <p class="hint">Небольшая кнопка Smart Brain будет поверх других приложений. Нажми её, чтобы открыть Smart Brain или прочитать доступный текст текущего экрана. Чтение запускается только по твоему нажатию.</p>
+  <div class="automation-status" id="floatingAssistantStatus" aria-live="polite">Проверяю разрешение…</div>
+  <div class="inline-row"><button class="primary-btn" id="floatingAssistantStart">Включить плавающую кнопку</button><button class="secondary-btn" id="floatingAssistantStop">Скрыть</button><button class="secondary-btn" id="floatingAssistantRefresh">Обновить статус</button></div>
+ </div>
  <div class="automation-controls">
   <label for="automationAppSelect">УСТАНОВЛЕННЫЕ ПРИЛОЖЕНИЯ</label><div class="inline-row app-picker-row"><select id="automationAppSelect"><option value="">Сначала загрузи список приложений…</option></select><button class="secondary-btn" id="automationAppLoad">Загрузить список</button></div>
   <label for="automationPackage">ПАКЕТ ПРИЛОЖЕНИЯ (МОЖНО УКАЗАТЬ ВРУЧНУЮ)</label><input id="automationPackage" value="org.telegram.messenger" autocomplete="off" spellcheck="false">
