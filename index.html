@@ -143,6 +143,14 @@
   <button class="secondary-btn" id="automationInspect">Прочитать структуру экрана</button>
  </div>
  <pre class="automation-screen" id="automationScreen" aria-live="polite">Структура экрана появится здесь.</pre>
+ <div class="panel shizuku-panel" id="advancedAccessPanel">
+  <div class="section-head"><div><div class="eyebrow">ADVANCED ANDROID ACCESS</div><h2>Расширенный системный доступ</h2></div><span class="tag">OPTIONAL</span></div>
+  <p class="hint">Shizuku может предоставить приложению ограниченные системные API с правами ADB после отдельной настройки. Это не root и не полный контроль: доступ зависит от Android, команды ADB и разрешений, которые ты выдашь.</p>
+  <div class="shizuku-status" id="shizukuStatus">Проверяю наличие Shizuku…</div>
+  <div class="inline-row shizuku-actions"><button class="primary-btn" id="shizukuOpen">Открыть Shizuku</button><button class="secondary-btn" id="shizukuInstall">Инструкция по установке ↗</button><button class="secondary-btn" id="developerSettings">Настройки разработчика</button></div>
+  <div class="shizuku-guide"><b>Настройка для Galaxy A52</b><ol><li>Включи параметры разработчика: Настройки → Сведения о телефоне → Сведения о ПО → семь нажатий по «Номер сборки».</li><li>В параметрах разработчика включи «Отладка по Wi‑Fi», если пункт доступен.</li><li>Установи Shizuku только из официального источника и запусти сопряжение по инструкции приложения.</li><li>После перезагрузки на нерутированном телефоне Shizuku обычно нужно запускать снова.</li></ol><p>Если отладка недоступна, проверь настройки Auto Blocker Samsung. Не отключай защиту автоматически — сначала изучи предупреждение и реши сам.</p></div>
+  <div class="shizuku-links"><a href="https://shizuku.rikka.app/" target="_blank" rel="noopener">Официальный сайт Shizuku</a><a href="https://github.com/RikkaApps/Shizuku-API" target="_blank" rel="noopener">Документация API</a><a href="https://developer.android.com/studio/debug/dev-options" target="_blank" rel="noopener">Документация ADB</a></div>
+ </div>
  <small class="muted">Селекторы проверяются на точное совпадение по всем заданным полям; неоднозначные действия отменяются. Содержимое парольных полей не читается.</small><div class="panel agent-runner-panel" id="agentRunnerPanel">
  <div class="section-head"><div><div class="eyebrow">AUTONOMOUS TASK EXECUTOR</div><h2>Поручить задачу агенту</h2></div><span class="tag">AI + ANDROID</span></div>
  <p class="hint">Опиши результат обычными словами. Агент сможет открывать приложения и сайты, читать доступные элементы активного экрана, нажимать элементы, вводить текст, прокручивать страницы и передавать текст через системное меню Android. После каждого шага он проверяет экран заново.</p>
