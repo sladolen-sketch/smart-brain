@@ -68,7 +68,7 @@ async function initAutomationBridge(){
 
 
  const deviceFacts=$('#deviceFacts'),refreshDeviceInfo=$('#refreshDeviceInfo');
- async function loadDeviceInfo(){if(!deviceFacts)return;const api=bridge();if(!api?.getDeviceInfo'){deviceFacts.textContent='Данные устройства доступны в Android APK.';return}try{const d=await api.getDeviceInfo();const rows=[['Производитель',d.manufacturer],['Модель',d.model],['Android',d.androidVersion+' (API '+d.sdkInt+')'],['Патч безопасности',d.securityPatch],['Код устройства',d.device],['Сборка',d.buildDisplay]];deviceFacts.innerHTML=rows.map(([k,v])=>'<div class="device-fact"><small>'+escapeHTML(k)+'</small><b>'+escapeHTML(String(v||'—'))+'</b></div>').join('')}catch(e){deviceFacts.textContent='Не удалось получить профиль устройства: '+(e.message||String(e))}}
+ async function loadDeviceInfo(){if(!deviceFacts)return;const api=bridge();if(!api?.getDeviceInfo){deviceFacts.textContent='Данные устройства доступны в Android APK.';return}try{const d=await api.getDeviceInfo();const rows=[['Производитель',d.manufacturer],['Модель',d.model],['Android',d.androidVersion+' (API '+d.sdkInt+')'],['Патч безопасности',d.securityPatch],['Код устройства',d.device],['Сборка',d.buildDisplay]];deviceFacts.innerHTML=rows.map(([k,v])=>'<div class="device-fact"><small>'+escapeHTML(k)+'</small><b>'+escapeHTML(String(v||'—'))+'</b></div>').join('')}catch(e){deviceFacts.textContent='Не удалось получить профиль устройства: '+(e.message||String(e))}}
  if(refreshDeviceInfo)refreshDeviceInfo.onclick=loadDeviceInfo;loadDeviceInfo();
  const shizukuStatus=$('#shizukuStatus'),shizukuOpen=$('#shizukuOpen'),shizukuInstall=$('#shizukuInstall'),developerSettings=$('#developerSettings');
  const shizukuGrant=$('#shizukuGrant');
