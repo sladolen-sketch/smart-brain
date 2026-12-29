@@ -136,7 +136,8 @@
  <div class="automation-status" id="automationStatus" aria-live="polite">Проверяю нативный мост…</div>
  <div class="inline-row"><button class="primary-btn" id="automationEnable">Включить службу Android</button><button class="secondary-btn" id="automationRefresh">Проверить статус</button></div>
  <div class="automation-controls">
-  <label for="automationPackage">ПАКЕТ ПРИЛОЖЕНИЯ</label><input id="automationPackage" value="org.telegram.messenger" autocomplete="off" spellcheck="false">
+  <label for="automationAppSelect">УСТАНОВЛЕННЫЕ ПРИЛОЖЕНИЯ</label><div class="inline-row app-picker-row"><select id="automationAppSelect"><option value="">Сначала загрузи список приложений…</option></select><button class="secondary-btn" id="automationAppLoad">Загрузить список</button></div>
+  <label for="automationPackage">ПАКЕТ ПРИЛОЖЕНИЯ (МОЖНО УКАЗАТЬ ВРУЧНУЮ)</label><input id="automationPackage" value="org.telegram.messenger" autocomplete="off" spellcheck="false">
   <button class="secondary-btn" id="automationLaunch">Открыть приложение</button>
   <label for="automationTarget">ТОЧНЫЙ ТЕКСТ ЭЛЕМЕНТА НА ЭКРАНЕ</label><input id="automationTarget" placeholder="Например: Поиск" autocomplete="off">
   <button class="secondary-btn" id="automationTap">Нажать элемент</button>
@@ -152,7 +153,7 @@
   <div class="section-head"><div><div class="eyebrow">ADVANCED ANDROID ACCESS</div><h2>Расширенный системный доступ</h2></div><span class="tag">OPTIONAL</span></div>
   <p class="hint">Shizuku может предоставить приложению ограниченные системные API с правами ADB после отдельной настройки. Это не root и не полный контроль: доступ зависит от Android, команды ADB и разрешений, которые ты выдашь.</p>
   <div class="shizuku-status" id="shizukuStatus">Проверяю наличие Shizuku…</div>
-  <div class="inline-row shizuku-actions"><button class="primary-btn" id="shizukuGrant">Запросить доступ Shizuku</button><button class="primary-btn" id="shizukuOpen">Открыть Shizuku</button><button class="secondary-btn" id="shizukuInstall">Инструкция по установке ↗</button><button class="secondary-btn" id="developerSettings">Настройки разработчика</button></div>
+  <div class="inline-row shizuku-actions"><button class="primary-btn" id="shizukuGrant">Запросить доступ Shizuku</button><button class="secondary-btn" id="shizukuRefresh">Обновить статус</button><button class="primary-btn" id="shizukuOpen">Открыть Shizuku</button><button class="secondary-btn" id="shizukuInstall">Инструкция по установке ↗</button><button class="secondary-btn" id="developerSettings">Настройки разработчика</button></div>
   <div class="shizuku-guide"><b>Настройка для Galaxy A52</b><ol><li>Включи параметры разработчика: Настройки → Сведения о телефоне → Сведения о ПО → семь нажатий по «Номер сборки».</li><li>В параметрах разработчика включи «Отладка по Wi‑Fi», если пункт доступен.</li><li>Установи Shizuku только из официального источника и запусти сопряжение по инструкции приложения.</li><li>После перезагрузки на нерутированном телефоне Shizuku обычно нужно запускать снова.</li></ol><p>Если отладка недоступна, проверь настройки Auto Blocker Samsung. Не отключай защиту автоматически — сначала изучи предупреждение и реши сам.</p></div>
   <div class="shizuku-links"><a href="https://shizuku.rikka.app/" target="_blank" rel="noopener">Официальный сайт Shizuku</a><a href="https://github.com/RikkaApps/Shizuku-API" target="_blank" rel="noopener">Документация API</a><a href="https://developer.android.com/studio/debug/dev-options" target="_blank" rel="noopener">Документация ADB</a></div>
  </div>
