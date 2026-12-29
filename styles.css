@@ -795,3 +795,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 .samsung-device-card{margin-top:16px}.device-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.device-fact{min-width:0;padding:11px;border:1px solid rgba(117,147,204,.2);border-radius:10px;background:#0a1426}.device-fact small,.device-fact b{display:block}.device-fact small{color:#7f91b2;font-size:9px;letter-spacing:.6px}.device-fact b{margin-top:6px;color:#e3ebff;font-size:11px;overflow-wrap:anywhere}
 @media(max-width:620px){.device-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#shizukuGrant:disabled{opacity:.45;cursor:not-allowed}
