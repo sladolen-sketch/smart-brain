@@ -133,3 +133,5 @@ References:
 - https://github.com/RikkaApps/Shizuku-API
 - https://developer.android.com/guide/components/activities/secure-bal
 - https://www.samsung.com/us/support/answer/ANS10001972/
+
+Android APK minimum supported version is API 24 (Android 7.0) because the optional Shizuku API integration requires API 24. Galaxy A52 on Android 14 is within the supported range. The PWA/web build is unaffected.
