@@ -110,3 +110,24 @@ Vault secrets and the API access token are encrypted with AES-GCM using a non-ex
 ## Offline power tools — 25 utilities
 
 The Tools page includes a mobile-friendly offline workshop with 25 utilities: text cleanup, line sorting/deduplication, case conversion, text statistics, email/link/hashtag extraction, keyword frequency, URL slugs, JSON formatting/minification, UTF-8 Base64, URL encoding, CSV/JSON conversion, checklists, and numbered lists. Processing is local in the browser; text is not uploaded. Results can be copied or downloaded as TXT.
+
+## Samsung Galaxy A52: расширенный режим управления
+
+The Android device panel reads the actual manufacturer, model, Android API level, security patch and build fingerprint from the handset. This avoids assuming that every Galaxy A52 regional variant has the same firmware.
+
+Optional Shizuku companion support:
+- Detects whether the official Shizuku manager package is installed and can open it.
+- Provides links to the official setup guide and API documentation.
+- Opens Android Developer Options so the owner can enable Wireless debugging and pair Shizuku.
+- Does **not** silently enable debugging, start an ADB server, root the phone, grant Shizuku permissions, or execute arbitrary shell commands. Shizuku's ADB identity is limited and its server must be started by the owner; on non-rooted devices it generally needs restarting after reboot.
+- Samsung Auto Blocker can restrict USB/Wi-Fi debugging on supported firmware. The app explains this possibility but never disables it automatically.
+
+The Galaxy A52 family is documented for Android 14. Samsung's published security-patch support dates vary by model and region, so the in-app device profile is the source of truth for an individual handset. Samsung DeX is not listed for the A52 in Samsung's current compatibility FAQ; do not assume wired DeX is available. Good Lock modules are optional and region/model dependent, not a prerequisite for automation.
+
+References:
+- https://doc.samsungmobile.com/SM-A525F/018189210320/eng.html
+- https://www.samsungknox.com/en/knox-platform/supported-devices/2.4%2B%2B
+- https://shizuku.rikka.app/
+- https://github.com/RikkaApps/Shizuku-API
+- https://developer.android.com/guide/components/activities/secure-bal
+- https://www.samsung.com/us/support/answer/ANS10001972/
