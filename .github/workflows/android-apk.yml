@@ -2,6 +2,8 @@ name: Build Smart Brain Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [smart-brain-2.0]
 
 permissions:
   contents: write
@@ -82,6 +84,7 @@ jobs:
           retention-days: 14
 
       - name: Publish APK release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         continue-on-error: true
         with:
