@@ -190,7 +190,9 @@ function chooseAutoProvider(messages) {
   const providerId = available.has("openrouter") ? "openrouter" : "";
   if (!providerId) return { providerId: "", model: "", task, reason: "Для Smart Auto нужен настроенный OpenRouter free route; платного fallback нет." };
   const provider = PROVIDERS[providerId];
-  let model = "openrouter/free";
+  // Prefer a known low-latency free model for agent planning; the dynamic free router
+  // can select slower reasoning/VL models and exceed Android task time budgets.
+  let model = process.env.SMART_AUTO_MODEL || "nvidia/nemotron-3.5-lightning:free";
   if (task === "reasoning" && providerId === "deepseek" && provider.models.includes("deepseek-v4-pro")) model = "deepseek-v4-pro";
   return { providerId, model, task, reason: "Smart Auto использует только бесплатный OpenRouter free route; платного fallback нет." };
 }
