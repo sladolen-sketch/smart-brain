@@ -66,6 +66,10 @@ async function initAutomationBridge(){
  }
  const enable=$('#automationEnable');if(enable)enable.onclick=async()=>{const api=bridge();if(!api)return notify('Эта функция доступна в Android APK');try{await api.openAccessibilitySettings();notify('Включи Smart Brain в списке служб Android')}catch(e){notify(e.message||'Не удалось открыть настройки')}};
 
+
+ const deviceFacts=$('#deviceFacts'),refreshDeviceInfo=$('#refreshDeviceInfo');
+ async function loadDeviceInfo(){if(!deviceFacts)return;const api=bridge();if(!api?.getDeviceInfo'){deviceFacts.textContent='Данные устройства доступны в Android APK.';return}try{const d=await api.getDeviceInfo();const rows=[['Производитель',d.manufacturer],['Модель',d.model],['Android',d.androidVersion+' (API '+d.sdkInt+')'],['Патч безопасности',d.securityPatch],['Код устройства',d.device],['Сборка',d.buildDisplay]];deviceFacts.innerHTML=rows.map(([k,v])=>'<div class="device-fact"><small>'+escapeHTML(k)+'</small><b>'+escapeHTML(String(v||'—'))+'</b></div>').join('')}catch(e){deviceFacts.textContent='Не удалось получить профиль устройства: '+(e.message||String(e))}}
+ if(refreshDeviceInfo)refreshDeviceInfo.onclick=loadDeviceInfo;loadDeviceInfo();
  const shizukuStatus=$('#shizukuStatus'),shizukuOpen=$('#shizukuOpen'),shizukuInstall=$('#shizukuInstall'),developerSettings=$('#developerSettings');
  async function refreshShizuku(){if(!shizukuStatus)return;const api=bridge();if(!api?.getShizukuStatus){shizukuStatus.textContent='Проверка Shizuku доступна в обновлённом Android APK.';return}try{const r=await api.getShizukuStatus();shizukuStatus.textContent=r.installed?'Shizuku установлен. Проверь запуск сервера и выданные разрешения внутри Shizuku.':'Shizuku не обнаружен. Его можно установить отдельно из официального источника.';if(shizukuOpen)shizukuOpen.disabled=!r.installed}catch(e){shizukuStatus.textContent='Не удалось проверить Shizuku: '+(e.message||String(e))}}
  if(shizukuOpen)shizukuOpen.onclick=async()=>{try{await bridge()?.openShizuku();notify('Открываю Shizuku')}catch(e){notify(e.message||'Не удалось открыть Shizuku')}};
