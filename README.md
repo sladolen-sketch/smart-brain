@@ -135,3 +135,5 @@ References:
 - https://www.samsung.com/us/support/answer/ANS10001972/
 
 Android APK minimum supported version is API 24 (Android 7.0) because the optional Shizuku API integration requires API 24. Galaxy A52 on Android 14 is within the supported range. The PWA/web build is unaffected.
+
+The CI debug APK uses the package ID `com.smartbrain.personal.beta` so it can be installed alongside an existing Smart Brain app without replacing its private data. It is a test build, not an in-place update. In-place updates require the original app signing key and matching application ID.
