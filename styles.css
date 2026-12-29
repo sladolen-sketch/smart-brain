@@ -799,3 +799,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #shizukuGrant:disabled{opacity:.45;cursor:not-allowed}
 
 .app-picker-row select{flex:1;min-width:0}.app-picker-row button{flex:0 0 auto}@media(max-width:520px){.app-picker-row{align-items:stretch;flex-direction:column}.app-picker-row button{width:100%}}
+
+/* SMART BRAIN — floating assistant controls */
+.floating-assistant-panel{margin:16px 0;padding:clamp(16px,2.5vw,22px);border:1px solid rgba(111,147,225,.34);border-radius:20px;background:radial-gradient(ellipse at 92% 0%,rgba(93,105,224,.16),transparent 42%),linear-gradient(145deg,#17213b,#10182b);box-shadow:0 18px 48px rgba(2,8,22,.22)}
+.floating-assistant-panel .inline-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.floating-assistant-panel .inline-row button{min-height:44px}
+@media(max-width:600px){.floating-assistant-panel{padding:14px;border-radius:16px}.floating-assistant-panel .inline-row button{flex:1 1 100%}}
