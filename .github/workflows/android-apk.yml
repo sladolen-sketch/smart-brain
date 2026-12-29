@@ -41,6 +41,9 @@ jobs:
           npx esbuild automation-bridge.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/automation.bundle.js
           npx cap add android
           npx cap sync android
+          # Shizuku API 13.1.5 requires Android API 24; Galaxy A52 (Android 14) is supported.
+          sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
+          grep -n 'minSdkVersion' android/variables.gradle
           echo "Registered native plugins:"
           cat android/app/src/main/assets/capacitor.plugins.json || true
 
